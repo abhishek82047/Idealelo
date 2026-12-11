@@ -1,0 +1,15 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "data/products.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/data/products.json",
+      "destination": "/api/products"
+    }
+  ]
+}

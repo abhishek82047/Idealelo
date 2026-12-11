@@ -1,0 +1,625 @@
+/**
+ * Idea Lelo Store — Storefront Logic
+ * Renders catalog, dual corner badges, category/search filters,
+ * direct product link routing (#product=id), and Razorpay / Free download flow.
+ */
+
+let activeCategory = 'All';
+let activePriceFilter = 'all';
+let searchQuery = '';
+let currentModalProduct = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  initThemeToggle();
+  await StoreEngine.init();
+  applyStoreSettings();
+  renderCategories();
+  renderProducts();
+  bindEvents();
+  handleDeepLink();
+});
+
+function initThemeToggle() {
+  const updateUI = () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const mobBtn = document.getElementById('mobileThemeBtn');
+    if (mobBtn) mobBtn.textContent = current === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+  };
+
+  const applyNextTheme = () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('idealelo_theme', next);
+    updateUI();
+  };
+
+  const toggleWithWave = (e) => {
+    const rect = e?.currentTarget?.getBoundingClientRect?.();
+    const x = e?.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+    const y = e?.clientY || (rect ? rect.top + rect.height / 2 : 40);
+
+    // Spawn glowing neon wave ring from click point
+    const ring = document.createElement('div');
+    ring.className = 'theme-wave-ring';
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 900);
+
+    // Full-page circular clip-path wave via View Transitions API
+    if (document.startViewTransition) {
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      const transition = document.startViewTransition(() => {
+        applyNextTheme();
+      });
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 780,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      });
+    } else {
+      // Fallback wave overlay
+      const wave = document.createElement('div');
+      wave.className = 'theme-wave-fallback';
+      document.body.appendChild(wave);
+      applyNextTheme();
+      setTimeout(() => wave.remove(), 680);
+    }
+  };
+
+  document.getElementById('themeToggleBtn')?.addEventListener('click', toggleWithWave);
+  document.getElementById('mobileThemeBtn')?.addEventListener('click', (e) => {
+    closeMobileMenu();
+    toggleWithWave(e);
+  });
+  updateUI();
+}
+
+window.addEventListener('hashchange', handleDeepLink);
+
+function applyStoreSettings() {
+  const s = StoreEngine.getSettings();
+  if (s.storeName) {
+    const parts = s.storeName.split(' ');
+    const last = parts.length > 1 ? parts.pop() : '';
+    const first = parts.join(' ');
+    const html = last ? `${escapeHtml(first)} <span>${escapeHtml(last)}</span>` : escapeHtml(s.storeName);
+    document.getElementById('navStoreName').innerHTML = html;
+    document.getElementById('footerLogo').innerHTML = html;
+    document.title = `${s.storeName} — Digital Products & Assets`;
+  }
+  if (s.storeTagline) {
+    document.getElementById('heroTagline').textContent = s.storeTagline;
+  }
+  if (s.supportWhatsapp) {
+    const sup = document.getElementById('supportLink');
+    sup.href = s.supportWhatsapp;
+    sup.style.display = 'inline-flex';
+  }
+
+  const products = StoreEngine.getProducts();
+  document.getElementById('statTotalProducts').textContent = products.length;
+  document.getElementById('statFreeProducts').textContent = products.filter(p => Number(p.salePrice) <= 0).length;
+}
+
+function renderCategories() {
+  const container = document.getElementById('categoryPills');
+  const cats = ['All', ...StoreEngine.getCategories()];
+  container.innerHTML = cats.map(cat => `
+    <button type="button" class="cat-pill ${cat === activeCategory ? 'active' : ''}" data-cat="${escapeAttr(cat)}">
+      ${escapeHtml(cat)}
+    </button>
+  `).join('');
+
+  container.querySelectorAll('.cat-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      renderCategories();
+      renderProducts();
+    });
+  });
+}
+
+function filterByPrice(mode) {
+  activePriceFilter = mode;
+  document.getElementById('priceFilter').value = mode;
+  renderProducts();
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const empty = document.getElementById('emptyState');
+  const q = searchQuery.trim().toLowerCase();
+
+  const filtered = StoreEngine.getProducts().filter(p => {
+    const matchCat = activeCategory === 'All' || (p.category || '').toLowerCase() === activeCategory.toLowerCase();
+    const price = Number(p.salePrice) || 0;
+    const matchPrice =
+      activePriceFilter === 'all' ||
+      (activePriceFilter === 'free' && price <= 0) ||
+      (activePriceFilter === 'paid' && price > 0);
+    const matchSearch =
+      !q ||
+      (p.title || '').toLowerCase().includes(q) ||
+      (p.description || '').toLowerCase().includes(q) ||
+      (p.category || '').toLowerCase().includes(q);
+    return matchCat && matchPrice && matchSearch;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.innerHTML = filtered.map(p => buildProductCardHtml(p)).join('');
+
+  grid.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('click', () => {
+      openProductModal(card.dataset.id);
+    });
+  });
+}
+
+function buildProductCardHtml(p) {
+  const mrp = Number(p.mrp) || 0;
+  const sale = Number(p.salePrice) || 0;
+  const isFree = sale <= 0;
+  const discount = StoreEngine.calcDiscountPercent(mrp, sale);
+
+  // Corner 1: Discount % badge
+  let discountBadgeHtml = '';
+  if (isFree) {
+    const label = discount > 0 ? `${discount}% OFF • FREE` : 'FREE';
+    discountBadgeHtml = `<span class="badge-discount is-free">${label}</span>`;
+  } else if (discount > 0) {
+    discountBadgeHtml = `<span class="badge-discount">${discount}% OFF</span>`;
+  }
+
+  // Corner 2: Custom Promo Badge — ONLY render if badgeText is non-empty!
+  const customText = (p.badgeText || '').trim();
+  let customBadgeHtml = '';
+  if (customText.length > 0) {
+    const bgColor = p.badgeColor || '#f97316';
+    const textColor = StoreEngine.getContrastColor(bgColor);
+    const shapeClass = `badge-shape-${p.badgeShape || 'pill'}`;
+    customBadgeHtml = `
+      <span class="badge-custom ${shapeClass}" style="background:${escapeAttr(bgColor)};color:${textColor};">
+        ${escapeHtml(customText)}
+      </span>
+    `;
+  }
+
+  const priceHtml = isFree
+    ? `<span class="price-sale free">FREE</span>${mrp > 0 ? `<span class="price-mrp">₹${mrp}</span>` : ''}`
+    : `<span class="price-sale">₹${sale}</span>${mrp > sale ? `<span class="price-mrp">₹${mrp}</span>` : ''}`;
+
+  const unlocked = StoreEngine.isUnlocked(p.id);
+  const btnText = isFree ? 'Free Download' : (unlocked ? 'Download ✓' : `Buy ₹${sale}`);
+  const btnClass = (isFree || unlocked) ? 'card-action-btn free-btn' : 'card-action-btn';
+
+  return `
+    <article class="product-card" data-id="${escapeAttr(p.id)}">
+      <div class="card-media">
+        <img src="${escapeAttr(p.image || 'assets/cover-thumbnails.svg')}" alt="${escapeAttr(p.title)}" loading="lazy">
+        ${discountBadgeHtml}
+        ${customBadgeHtml}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${escapeHtml(p.category || 'Digital Asset')}</div>
+        <h3 class="card-title">${escapeHtml(p.title)}</h3>
+        <p class="card-desc">${escapeHtml(p.description || '')}</p>
+        <div class="card-footer">
+          <div class="price-block">${priceHtml}</div>
+          <button type="button" class="${btnClass}">${btnText}</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function handleDeepLink() {
+  const id = StoreEngine.getRequestedProductIdFromUrl();
+  if (id) {
+    const prod = StoreEngine.getProductById(id);
+    if (prod) {
+      openProductModal(id);
+    } else {
+      closeProductModal();
+      showToast('Product link not found or removed.');
+    }
+  } else {
+    closeProductModal(false);
+  }
+}
+
+function openProductModal(productId) {
+  const p = StoreEngine.getProductById(productId);
+  if (!p) return;
+  currentModalProduct = p;
+
+  // Update URL hash so browser Back button works naturally
+  const targetHash = `#product=${encodeURIComponent(p.id)}`;
+  if (window.location.hash !== targetHash) {
+    history.pushState(null, '', targetHash);
+  }
+
+  const mrp = Number(p.mrp) || 0;
+  const sale = Number(p.salePrice) || 0;
+  const isFree = sale <= 0;
+  const discount = StoreEngine.calcDiscountPercent(mrp, sale);
+
+  document.getElementById('modalImg').src = p.image || 'assets/cover-thumbnails.svg';
+  document.getElementById('modalCategory').textContent = p.category || 'Digital Asset';
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalDesc').textContent = p.description || '';
+
+  // Modal Discount Badge
+  const dBadge = document.getElementById('modalDiscountBadge');
+  if (isFree) {
+    dBadge.textContent = discount > 0 ? `${discount}% OFF • FREE` : 'FREE';
+    dBadge.className = 'badge-discount is-free';
+    dBadge.style.display = 'inline-block';
+  } else if (discount > 0) {
+    dBadge.textContent = `${discount}% OFF`;
+    dBadge.className = 'badge-discount';
+    dBadge.style.display = 'inline-block';
+  } else {
+    dBadge.style.display = 'none';
+  }
+
+  // Modal Custom Badge
+  const cBadge = document.getElementById('modalCustomBadge');
+  const customText = (p.badgeText || '').trim();
+  if (customText.length > 0) {
+    const bgColor = p.badgeColor || '#f97316';
+    cBadge.textContent = customText;
+    cBadge.className = `badge-custom badge-shape-${p.badgeShape || 'pill'}`;
+    cBadge.style.background = bgColor;
+    cBadge.style.color = StoreEngine.getContrastColor(bgColor);
+    cBadge.style.display = 'inline-block';
+  } else {
+    cBadge.style.display = 'none';
+  }
+
+  // Features
+  const featWrap = document.getElementById('modalFeatures');
+  const feats = Array.isArray(p.features) ? p.features : [];
+  featWrap.innerHTML = feats.map(f => `<span class="feature-chip">✦ ${escapeHtml(f)}</span>`).join('');
+
+  // Price block
+  const priceWrap = document.getElementById('modalPriceBlock');
+  priceWrap.innerHTML = isFree
+    ? `<span class="price-sale free">FREE</span>${mrp > 0 ? `<span class="price-mrp">₹${mrp}</span>` : ''}`
+    : `<span class="price-sale">₹${sale}</span>${mrp > sale ? `<span class="price-mrp">₹${mrp}</span>` : ''}`;
+
+  // Actions & Unlocked state
+  const actionWrap = document.getElementById('modalActionWrap');
+  const unlockedBanner = document.getElementById('modalUnlockedBanner');
+  const downloadList = document.getElementById('modalDownloadList');
+  const paymentRef = document.getElementById('modalPaymentRef');
+
+  const links = getProductDownloadLinks(p);
+  const alreadyUnlocked = isFree || StoreEngine.isUnlocked(p.id);
+
+  if (isFree) {
+    unlockedBanner.style.display = 'none';
+    actionWrap.innerHTML = `<div class="multi-download-grid">${buildDownloadButtonsHtml(links, p.id, true)}</div>`;
+  } else if (alreadyUnlocked) {
+    unlockedBanner.style.display = 'flex';
+    paymentRef.textContent = 'Purchased & unlocked on this device.';
+    downloadList.innerHTML = buildDownloadButtonsHtml(links, p.id, false);
+    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${links.length} LINK${links.length > 1 ? 'S' : ''})</span>`;
+  } else {
+    unlockedBanner.style.display = 'none';
+    const count = p.linkCount || links.length;
+    const linkHint = count > 1 ? ` (${count} Links)` : '';
+    actionWrap.innerHTML = `
+      <button type="button" class="btn-primary" id="razorpayPayBtn">
+        Pay ₹${sale} via Razorpay${linkHint}
+      </button>
+    `;
+    document.getElementById('razorpayPayBtn').addEventListener('click', () => startRazorpayCheckout(p));
+  }
+
+  // Switch to Full-Page Product View
+  document.getElementById('heroSection').style.display = 'none';
+  document.getElementById('marqueeStrip').style.display = 'none';
+  document.getElementById('catalog').style.display = 'none';
+  document.getElementById('how-it-works').style.display = 'none';
+  document.getElementById('productPageView').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getProductDownloadLinks(p) {
+  // If user unlocked this paid product via verified payment, use server-returned links
+  const verified = StoreEngine.getUnlockedLinks(p.id);
+  if (verified && verified.length > 0 && verified.every(i => i.url)) {
+    return verified;
+  }
+  if (Array.isArray(p.downloadLinks) && p.downloadLinks.length > 0) {
+    return p.downloadLinks.filter(item => item && (item.url || '').trim());
+  }
+  if (p.downloadUrl && p.downloadUrl.trim()) {
+    return [{ label: 'Download Now', url: p.downloadUrl.trim() }];
+  }
+  return [];
+}
+
+function buildDownloadButtonsHtml(links, productId, isFree) {
+  if (!links.length) {
+    return `<span style="color:var(--muted);font-size:0.85rem;">No download link attached yet.</span>`;
+  }
+  return links.map((link, idx) => {
+    const label = (link.label || '').trim() || `Download Link ${idx + 1}`;
+    const clickAttr = isFree ? `onclick="handleFreeDownload('${escapeAttr(productId)}')"` : '';
+    return `
+      <a href="${escapeAttr(link.url)}" target="_blank" rel="noopener" class="btn-primary btn-sm" style="background:linear-gradient(135deg,#16a34a,#22c55e);" ${clickAttr}>
+        ${escapeHtml(label)} ↗
+      </a>
+    `;
+  }).join('');
+}
+
+async function startRazorpayCheckout(product) {
+  const payBtn = document.getElementById('razorpayPayBtn');
+  if (payBtn) {
+    payBtn.disabled = true;
+    payBtn.textContent = 'Starting Secure Checkout...';
+  }
+
+  const settings = StoreEngine.getSettings();
+  const isHttp = window.location.protocol.startsWith('http');
+
+  // 1. Try Vercel Server-Side Order Creation (Recommended & Secure)
+  if (isHttp) {
+    try {
+      const orderRes = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: product.id })
+      });
+
+      if (orderRes.ok) {
+        const orderData = await orderRes.json();
+        if (typeof Razorpay === 'undefined') {
+          showToast('Razorpay SDK failed to load. Check internet connection.');
+          resetPayBtn(product);
+          return;
+        }
+
+        const rzp = new Razorpay({
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: orderData.currency || 'INR',
+          name: settings.storeName || 'Idea Lelo Store',
+          description: product.title,
+          image: 'assets/favicon.png',
+          order_id: orderData.orderId,
+          handler: async function (response) {
+            try {
+              showToast('Verifying payment...');
+              const verifyRes = await fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  productId: product.id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                })
+              });
+              const verifyData = await verifyRes.json();
+              if (!verifyRes.ok || !verifyData.verified) {
+                showToast('Payment verification failed: ' + (verifyData.error || 'Invalid signature'));
+                resetPayBtn(product);
+                return;
+              }
+              onPaymentSuccess(product, verifyData.paymentId, verifyData.downloadLinks);
+            } catch (err) {
+              showToast('Verification error: ' + err.message);
+              resetPayBtn(product);
+            }
+          },
+          theme: { color: '#a855f7' },
+          modal: {
+            ondismiss: function () {
+              showToast('Payment cancelled.');
+              resetPayBtn(product);
+            }
+          }
+        });
+        rzp.on('payment.failed', function (resp) {
+          showToast('Payment failed: ' + (resp.error?.description || 'Try again'));
+          resetPayBtn(product);
+        });
+        rzp.open();
+        return;
+      } else if (orderRes.status !== 404) {
+        const errData = await orderRes.json().catch(() => ({}));
+        showToast(errData.error || 'Could not start Razorpay order.');
+        resetPayBtn(product);
+        return;
+      }
+    } catch (e) {
+      // Fallback for static/local preview if /api/create-order is unavailable
+    }
+  }
+
+  // 2. Fallback for local file:// preview when /api is not running
+  const keyId = (settings.razorpayKeyId || '').trim();
+  const amountPaise = Math.round((Number(product.salePrice) || 0) * 100);
+
+  if (!keyId) {
+    const proceedDemo = confirm(
+      `Local Preview Mode: Deploy on Vercel with RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET for live payments.\n\nClick OK to simulate a test unlock for ₹${product.salePrice}.`
+    );
+    if (proceedDemo) {
+      onPaymentSuccess(product, 'DEMO_PAY_' + Date.now(), getProductDownloadLinks(product));
+    } else {
+      resetPayBtn(product);
+    }
+    return;
+  }
+
+  if (typeof Razorpay === 'undefined') {
+    showToast('Razorpay SDK failed to load.');
+    resetPayBtn(product);
+    return;
+  }
+
+  const rzp = new Razorpay({
+    key: keyId,
+    amount: amountPaise,
+    currency: settings.currency || 'INR',
+    name: settings.storeName || 'Idea Lelo Store',
+    description: product.title,
+    image: 'assets/favicon.png',
+    handler: function (response) {
+      onPaymentSuccess(product, response.razorpay_payment_id, getProductDownloadLinks(product));
+    },
+    theme: { color: '#a855f7' },
+    modal: {
+      ondismiss: function () {
+        showToast('Payment cancelled.');
+        resetPayBtn(product);
+      }
+    }
+  });
+  rzp.open();
+}
+
+function resetPayBtn(product) {
+  const payBtn = document.getElementById('razorpayPayBtn');
+  if (payBtn && product) {
+    const count = product.linkCount || 1;
+    const linkHint = count > 1 ? ` (${count} Links)` : '';
+    payBtn.disabled = false;
+    payBtn.textContent = `Pay ₹${product.salePrice} via Razorpay${linkHint}`;
+  }
+}
+
+function onPaymentSuccess(product, paymentId, verifiedLinks = null) {
+  const linksToSave = (verifiedLinks && verifiedLinks.length) ? verifiedLinks : getProductDownloadLinks(product);
+  StoreEngine.markUnlocked(product.id, linksToSave);
+  showToast('Payment verified! Download unlocked.');
+  renderProducts();
+
+  if (currentModalProduct && currentModalProduct.id === product.id) {
+    const unlockedBanner = document.getElementById('modalUnlockedBanner');
+    const paymentRef = document.getElementById('modalPaymentRef');
+    const downloadList = document.getElementById('modalDownloadList');
+    const actionWrap = document.getElementById('modalActionWrap');
+
+    paymentRef.textContent = `Payment ID: ${paymentId}`;
+    downloadList.innerHTML = buildDownloadButtonsHtml(linksToSave, product.id, false);
+    unlockedBanner.style.display = 'flex';
+    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${linksToSave.length} LINK${linksToSave.length > 1 ? 'S' : ''})</span>`;
+  }
+}
+
+function handleFreeDownload(productId) {
+  StoreEngine.markUnlocked(productId);
+  showToast('Free download started! Enjoy your asset.');
+}
+
+function closeProductModal(updateHistory = true) {
+  const pageView = document.getElementById('productPageView');
+  if (pageView) pageView.style.display = 'none';
+  document.getElementById('heroSection').style.display = '';
+  document.getElementById('marqueeStrip').style.display = '';
+  document.getElementById('catalog').style.display = '';
+  document.getElementById('how-it-works').style.display = '';
+  currentModalProduct = null;
+
+  if (updateHistory && window.location.hash.startsWith('#product=')) {
+    history.pushState(null, '', window.location.pathname + window.location.search);
+  }
+}
+
+function bindEvents() {
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // Mobile menu
+  const ham = document.getElementById('hamburgerBtn');
+  const mob = document.getElementById('mobileMenu');
+  ham.addEventListener('click', () => {
+    ham.classList.toggle('open');
+    mob.classList.toggle('open');
+  });
+
+  // Search & Price filter
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    renderProducts();
+  });
+
+  document.getElementById('priceFilter').addEventListener('change', e => {
+    activePriceFilter = e.target.value;
+    renderProducts();
+  });
+
+  // Back to Storefront button
+  document.getElementById('backToStoreBtn')?.addEventListener('click', () => {
+    closeProductModal(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && currentModalProduct) closeProductModal(true);
+  });
+
+  // Copy direct product link
+  document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+    if (!currentModalProduct) return;
+    const url = StoreEngine.getProductShareUrl(currentModalProduct.id);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Direct product link copied!');
+    } catch {
+      prompt('Copy this direct product link:', url);
+    }
+  });
+}
+
+function closeMobileMenu() {
+  document.getElementById('hamburgerBtn').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/'/g, '&#39;');
+}

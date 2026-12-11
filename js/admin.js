@@ -1,0 +1,497 @@
+/**
+ * Idea Lelo Store — Admin Panel Logic
+ * Product CRUD, Live Dual-Badge Preview, Category Manager, Razorpay Settings,
+ * and GitHub Pages 1-Click Publish / JSON Export.
+ */
+
+document.addEventListener('DOMContentLoaded', async () => {
+  initAdminThemeToggle();
+  await StoreEngine.init();
+  showAdminWorkspace();
+  bindAdminEvents();
+});
+
+function initAdminThemeToggle() {
+  const btn = document.getElementById('themeToggleBtn');
+  if (!btn) return;
+
+  const applyNextTheme = () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = cur === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('idealelo_theme', next);
+  };
+
+  btn.addEventListener('click', (e) => {
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top + rect.height / 2;
+
+    const ring = document.createElement('div');
+    ring.className = 'theme-wave-ring';
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 900);
+
+    if (document.startViewTransition) {
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      const transition = document.startViewTransition(() => {
+        applyNextTheme();
+      });
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 780,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      });
+    } else {
+      const wave = document.createElement('div');
+      wave.className = 'theme-wave-fallback';
+      document.body.appendChild(wave);
+      applyNextTheme();
+      setTimeout(() => wave.remove(), 680);
+    }
+  });
+}
+
+function showAdminWorkspace() {
+  document.getElementById('adminWorkspace').style.display = 'block';
+  populateCategorySelect();
+  renderAdminProducts();
+  renderAdminCategories();
+  populateSettingsForm();
+  populateGithubForm();
+  renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
+  updateLivePreview();
+}
+
+function renderDownloadLinkRows(links) {
+  const builder = document.getElementById('downloadLinksBuilder');
+  if (!builder) return;
+  const rows = (links && links.length) ? links : [{ label: 'Download Now', url: '' }];
+  builder.innerHTML = rows.map((item, idx) => `
+    <div class="download-link-row">
+      <input type="text" class="form-control dl-label-input" placeholder="Button Text (e.g. Link ${idx + 1})" value="${escapeAttr(item.label || '')}" required>
+      <input type="url" class="form-control dl-url-input" placeholder="https://drive.google.com/..." value="${escapeAttr(item.url || '')}" required>
+      <button type="button" class="btn-outline btn-sm btn-danger dl-remove-btn" ${rows.length <= 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>✕</button>
+    </div>
+  `).join('');
+
+  builder.querySelectorAll('.dl-remove-btn').forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      const current = collectDownloadLinks();
+      if (current.length <= 1) return;
+      current.splice(idx, 1);
+      renderDownloadLinkRows(current);
+    });
+  });
+}
+
+function collectDownloadLinks() {
+  const builder = document.getElementById('downloadLinksBuilder');
+  if (!builder) return [];
+  return Array.from(builder.querySelectorAll('.download-link-row')).map(row => ({
+    label: row.querySelector('.dl-label-input')?.value.trim() || '',
+    url: row.querySelector('.dl-url-input')?.value.trim() || ''
+  }));
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  document.querySelectorAll('.tab-pane').forEach(pane => {
+    pane.style.display = pane.id === `tab-${tabName}` ? 'block' : 'none';
+  });
+}
+
+function populateCategorySelect() {
+  const select = document.getElementById('prodCategory');
+  const cats = StoreEngine.getCategories();
+  select.innerHTML = cats.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+}
+
+function updateLivePreview() {
+  const mrp = Number(document.getElementById('prodMrp').value) || 0;
+  const sale = Number(document.getElementById('prodSalePrice').value) || 0;
+  const discount = StoreEngine.calcDiscountPercent(mrp, sale);
+
+  document.getElementById('calcModeLabel').textContent = sale <= 0 ? 'FREE Download (₹0)' : `Paid via Razorpay (₹${sale})`;
+  document.getElementById('calcDiscountLabel').textContent = sale <= 0
+    ? (discount > 0 ? `${discount}% OFF • FREE` : 'FREE')
+    : (discount > 0 ? `${discount}% OFF` : 'No Discount');
+
+  const previewProd = {
+    id: 'preview',
+    title: document.getElementById('prodTitle').value || 'Sample Digital Product',
+    category: document.getElementById('prodCategory').value || 'Thumbnails',
+    description: document.getElementById('prodDesc').value || 'Your product description will appear here...',
+    image: document.getElementById('prodImage').value || 'assets/cover-thumbnails.svg',
+    mrp,
+    salePrice: sale,
+    badgeText: document.getElementById('prodBadgeText').value,
+    badgeColor: document.getElementById('prodBadgeColor').value,
+    badgeShape: document.getElementById('prodBadgeShape').value
+  };
+
+  const isFree = sale <= 0;
+  let discountBadgeHtml = '';
+  if (isFree) {
+    discountBadgeHtml = `<span class="badge-discount is-free">${discount > 0 ? `${discount}% OFF • FREE` : 'FREE'}</span>`;
+  } else if (discount > 0) {
+    discountBadgeHtml = `<span class="badge-discount">${discount}% OFF</span>`;
+  }
+
+  const customText = (previewProd.badgeText || '').trim();
+  let customBadgeHtml = '';
+  if (customText.length > 0) {
+    const bgColor = previewProd.badgeColor || '#f97316';
+    const textColor = StoreEngine.getContrastColor(bgColor);
+    customBadgeHtml = `
+      <span class="badge-custom badge-shape-${previewProd.badgeShape}" style="background:${escapeAttr(bgColor)};color:${textColor};">
+        ${escapeHtml(customText)}
+      </span>
+    `;
+  }
+
+  const priceHtml = isFree
+    ? `<span class="price-sale free">FREE</span>${mrp > 0 ? `<span class="price-mrp">₹${mrp}</span>` : ''}`
+    : `<span class="price-sale">₹${sale}</span>${mrp > sale ? `<span class="price-mrp">₹${mrp}</span>` : ''}`;
+
+  document.getElementById('liveCardPreview').innerHTML = `
+    <article class="product-card" style="cursor:default;transform:none;">
+      <div class="card-media">
+        <img src="${escapeAttr(previewProd.image)}" alt="Preview">
+        ${discountBadgeHtml}
+        ${customBadgeHtml}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${escapeHtml(previewProd.category)}</div>
+        <h3 class="card-title">${escapeHtml(previewProd.title)}</h3>
+        <p class="card-desc">${escapeHtml(previewProd.description)}</p>
+        <div class="card-footer">
+          <div class="price-block">${priceHtml}</div>
+          <button type="button" class="card-action-btn ${isFree ? 'free-btn' : ''}">${isFree ? 'Free Download' : `Buy ₹${sale}`}</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderAdminProducts() {
+  const products = StoreEngine.getProducts();
+  document.getElementById('adminProdCount').textContent = products.length;
+  const tbody = document.getElementById('adminProductsTbody');
+
+  if (products.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">No products yet. Add your first digital asset above!</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = products.map(p => {
+    const sale = Number(p.salePrice) || 0;
+    const mrp = Number(p.mrp) || 0;
+    const disc = StoreEngine.calcDiscountPercent(mrp, sale);
+    const badgeTxt = (p.badgeText || '').trim();
+    const badgePreview = badgeTxt
+      ? `<span class="badge-custom badge-shape-${p.badgeShape || 'pill'}" style="position:static;display:inline-block;background:${escapeAttr(p.badgeColor || '#f97316')};color:${StoreEngine.getContrastColor(p.badgeColor || '#f97316')};">${escapeHtml(badgeTxt)}</span>`
+      : `<span style="color:var(--muted);font-size:0.78rem;">Hidden (blank)</span>`;
+
+    return `
+      <tr>
+        <td><img src="${escapeAttr(p.image || 'assets/cover-thumbnails.svg')}" class="admin-thumb" alt=""></td>
+        <td>
+          <strong style="display:block;color:var(--text);">${escapeHtml(p.title)}</strong>
+          <span style="font-size:0.75rem;color:var(--accent2);">${escapeHtml(p.category)}</span>
+        </td>
+        <td>
+          <strong style="color:${sale <= 0 ? '#4ade80' : 'var(--text)'};">${sale <= 0 ? 'FREE (₹0)' : `₹${sale}`}</strong>
+          ${mrp > sale ? `<span style="font-size:0.75rem;color:var(--muted);text-decoration:line-through;margin-left:4px;">₹${mrp}</span>` : ''}
+          ${disc > 0 ? `<div style="font-size:0.72rem;color:var(--gold);">${disc}% OFF</div>` : ''}
+        </td>
+        <td>${badgePreview}</td>
+        <td>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-sm" onclick="editProduct('${escapeAttr(p.id)}')">Edit</button>
+            <button type="button" class="btn-outline btn-sm" onclick="copyProductLink('${escapeAttr(p.id)}')">Link</button>
+            <button type="button" class="btn-outline btn-sm btn-danger" onclick="removeProduct('${escapeAttr(p.id)}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function editProduct(id) {
+  const p = StoreEngine.getProductById(id);
+  if (!p) return;
+
+  document.getElementById('prodId').value = p.id;
+  document.getElementById('prodTitle').value = p.title || '';
+  document.getElementById('prodCategory').value = p.category || StoreEngine.getCategories()[0] || '';
+  document.getElementById('prodFeatures').value = Array.isArray(p.features) ? p.features.join(', ') : '';
+  document.getElementById('prodMrp').value = p.mrp ?? 0;
+  document.getElementById('prodSalePrice').value = p.salePrice ?? 0;
+  const links = (Array.isArray(p.downloadLinks) && p.downloadLinks.length)
+    ? p.downloadLinks
+    : [{ label: 'Download Now', url: p.downloadUrl || '' }];
+  renderDownloadLinkRows(links);
+  document.getElementById('prodImage').value = p.image || 'assets/cover-thumbnails.svg';
+  document.getElementById('prodDesc').value = p.description || '';
+  document.getElementById('prodBadgeText').value = p.badgeText || '';
+  document.getElementById('prodBadgeShape').value = p.badgeShape || 'pill';
+  document.getElementById('prodBadgeColor').value = p.badgeColor || '#f97316';
+
+  document.getElementById('formHeading').textContent = 'Edit Digital Product';
+  document.getElementById('saveProdBtn').textContent = 'Update Product';
+  document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+  updateLivePreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetProductForm() {
+  document.getElementById('productForm').reset();
+  document.getElementById('prodId').value = '';
+  document.getElementById('prodImage').value = 'assets/cover-thumbnails.svg';
+  document.getElementById('prodBadgeColor').value = '#a855f7';
+  renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
+  document.getElementById('formHeading').textContent = 'Add New Digital Product';
+  document.getElementById('saveProdBtn').textContent = 'Save Digital Product';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  updateLivePreview();
+}
+
+function removeProduct(id) {
+  if (!confirm('Delete this digital product?')) return;
+  StoreEngine.deleteProduct(id);
+  renderAdminProducts();
+  showToast('Product deleted.');
+}
+
+async function copyProductLink(id) {
+  const url = StoreEngine.getProductShareUrl(id);
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Direct link copied! Share it anywhere.');
+  } catch {
+    prompt('Copy direct product link:', url);
+  }
+}
+
+function renderAdminCategories() {
+  const cats = StoreEngine.getCategories();
+  const products = StoreEngine.getProducts();
+  const list = document.getElementById('adminCategoriesList');
+
+  list.innerHTML = cats.map(cat => {
+    const count = products.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase()).length;
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--glass-b);padding:0.75rem 1rem;border-radius:10px;">
+        <div>
+          <strong style="color:var(--text);">${escapeHtml(cat)}</strong>
+          <span style="font-size:0.75rem;color:var(--muted);margin-left:0.5rem;">(${count} products)</span>
+        </div>
+        <button type="button" class="btn-outline btn-sm btn-danger" onclick="removeCategory('${escapeAttr(cat)}')">Delete</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeCategory(name) {
+  if (!confirm(`Delete category "${name}"?`)) return;
+  StoreEngine.deleteCategory(name);
+  populateCategorySelect();
+  renderAdminCategories();
+  showToast('Category removed.');
+}
+
+function populateSettingsForm() {
+  const s = StoreEngine.getSettings();
+  document.getElementById('cfgStoreName').value = s.storeName || 'IDEA LELO STORE';
+  document.getElementById('cfgTagline').value = s.storeTagline || '';
+  document.getElementById('cfgRazorpayKey').value = s.razorpayKeyId || '';
+  document.getElementById('cfgWhatsapp').value = s.supportWhatsapp || '';
+  document.getElementById('cfgPasscode').value = s.adminPasscode || 'admin123';
+}
+
+function populateGithubForm() {
+  const cfg = StoreEngine.getGithubConfig();
+  if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
+  if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
+  if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
+  if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+}
+
+function bindAdminEvents() {
+  // Tabs
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Live preview triggers
+  ['prodTitle', 'prodCategory', 'prodMrp', 'prodSalePrice', 'prodImage', 'prodDesc', 'prodBadgeText', 'prodBadgeShape', 'prodBadgeColor'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateLivePreview);
+    document.getElementById(id).addEventListener('change', updateLivePreview);
+  });
+
+  // Preset images
+  document.querySelectorAll('.preset-img').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('prodImage').value = btn.dataset.src;
+      updateLivePreview();
+    });
+  });
+
+  // Color swatches
+  document.querySelectorAll('.swatch-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('prodBadgeColor').value = btn.dataset.color;
+      updateLivePreview();
+    });
+  });
+
+  // Add Download Link row
+  document.getElementById('addDownloadLinkBtn')?.addEventListener('click', () => {
+    const current = collectDownloadLinks();
+    current.push({ label: `Download Link ${current.length + 1}`, url: '' });
+    renderDownloadLinkRows(current);
+  });
+
+  // Cancel edit
+  document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
+
+  // Save Product
+  document.getElementById('productForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const existingId = document.getElementById('prodId').value.trim();
+    const title = document.getElementById('prodTitle').value.trim();
+    const featuresRaw = document.getElementById('prodFeatures').value;
+    const downloadLinks = collectDownloadLinks().filter(l => l.url);
+
+    if (downloadLinks.length === 0) {
+      showToast('Please add at least one valid download URL.');
+      return;
+    }
+
+    const product = {
+      id: existingId || StoreEngine.slugify(title),
+      title,
+      category: document.getElementById('prodCategory').value,
+      description: document.getElementById('prodDesc').value.trim(),
+      image: document.getElementById('prodImage').value.trim() || 'assets/cover-thumbnails.svg',
+      downloadUrl: downloadLinks[0].url,
+      downloadLinks,
+      mrp: Number(document.getElementById('prodMrp').value) || 0,
+      salePrice: Number(document.getElementById('prodSalePrice').value) || 0,
+      badgeText: document.getElementById('prodBadgeText').value.trim(),
+      badgeColor: document.getElementById('prodBadgeColor').value,
+      badgeShape: document.getElementById('prodBadgeShape').value,
+      features: featuresRaw.split(',').map(s => s.trim()).filter(Boolean)
+    };
+
+    StoreEngine.upsertProduct(product);
+    renderAdminProducts();
+    renderAdminCategories();
+    resetProductForm();
+    showToast(existingId ? 'Product updated! Remember to Publish to GitHub.' : 'Product added! Remember to Publish to GitHub.');
+  });
+
+  // Add Category
+  document.getElementById('categoryForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('newCategoryName').value;
+    if (StoreEngine.addCategory(name)) {
+      document.getElementById('newCategoryName').value = '';
+      populateCategorySelect();
+      renderAdminCategories();
+      showToast('Category added!');
+    } else {
+      showToast('Category already exists or invalid.');
+    }
+  });
+
+  // Save Settings
+  document.getElementById('settingsForm').addEventListener('submit', e => {
+    e.preventDefault();
+    StoreEngine.updateSettings({
+      storeName: document.getElementById('cfgStoreName').value.trim(),
+      storeTagline: document.getElementById('cfgTagline').value.trim(),
+      razorpayKeyId: document.getElementById('cfgRazorpayKey').value.trim(),
+      supportWhatsapp: document.getElementById('cfgWhatsapp').value.trim(),
+      adminPasscode: document.getElementById('cfgPasscode').value.trim() || 'admin123'
+    });
+    showToast('Settings saved! Publish to GitHub to make live.');
+  });
+
+  // GitHub Publish
+  document.getElementById('githubPublishForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('ghPublishBtn');
+    const cfg = {
+      owner: document.getElementById('ghOwner').value.trim(),
+      repo: document.getElementById('ghRepo').value.trim(),
+      branch: document.getElementById('ghBranch').value.trim() || 'main',
+      token: document.getElementById('ghToken').value.trim()
+    };
+    StoreEngine.saveGithubConfig(cfg);
+
+    btn.disabled = true;
+    btn.textContent = 'Publishing to GitHub...';
+    try {
+      await StoreEngine.publishToGithub(cfg);
+      showToast('Published to GitHub! GitHub Pages will update in ~30s.');
+    } catch (err) {
+      showToast('Publish failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Publish Live to GitHub';
+    }
+  });
+
+  // Export JSON
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    StoreEngine.exportJsonDownload();
+    showToast('Downloaded products.json!');
+  });
+
+  // Reset Local Cache
+  document.getElementById('resetCacheBtn').addEventListener('click', async () => {
+    if (!confirm('Discard local browser edits and reload from data/products.json?')) return;
+    await StoreEngine.resetToRepoJson();
+    showAdminWorkspace();
+    showToast('Reset to repository data/products.json!');
+  });
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/'/g, '&#39;');
+}

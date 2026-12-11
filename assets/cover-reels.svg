@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#04040a"/>
+      <stop offset="100%" stop-color="#1a0912"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg6)"/>
+  <rect x="175" y="55" width="165" height="295" rx="22" fill="#0e0e1c" stroke="rgba(255,255,255,0.18)" stroke-width="2" transform="rotate(-7 257 202)"/>
+  <rect x="318" y="45" width="175" height="310" rx="22" fill="#131324" stroke="#f97316" stroke-width="3"/>
+  <rect x="465" y="55" width="165" height="295" rx="22" fill="#0e0e1c" stroke="rgba(255,255,255,0.18)" stroke-width="2" transform="rotate(7 547 202)"/>
+  <rect x="342" y="115" width="128" height="24" rx="6" fill="#f97316"/>
+  <text x="406" y="133" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="13" fill="#fff">VIRAL HOOK</text>
+  <rect x="342" y="158" width="128" height="14" rx="4" fill="#ffc846"/>
+  <rect x="342" y="184" width="96" height="14" rx="4" fill="rgba(255,255,255,0.25)"/>
+  <circle cx="406" cy="272" r="30" fill="rgba(249,115,22,0.25)" stroke="#f97316" stroke-width="2"/>
+  <polygon points="398,258 422,272 398,286" fill="#ffc846"/>
+  <text x="400" y="435" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="35" fill="#f2f0ea" letter-spacing="2">REELS MOTION TEMPLATES</text>
+  <text x="400" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#b3b3ba" letter-spacing="3">9:16 VERTICAL • CAPCUT + PREMIERE</text>
+</svg>

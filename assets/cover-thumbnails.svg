@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070712"/>
+      <stop offset="50%" stop-color="#140c10"/>
+      <stop offset="100%" stop-color="#04040a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="70%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e65c00"/>
+      <stop offset="100%" stop-color="#ffc846"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg1)"/>
+  <rect width="800" height="500" fill="url(#glow1)"/>
+  <g opacity="0.12" stroke="#f97316" stroke-width="1">
+    <path d="M0 100 H800 M0 200 H800 M0 300 H800 M0 400 H800 M160 0 V500 M320 0 V500 M480 0 V500 M640 0 V500"/>
+  </g>
+  <rect x="70" y="75" width="420" height="260" rx="18" fill="#10101e" stroke="rgba(255,255,255,0.14)" stroke-width="2" transform="rotate(-4 280 205)"/>
+  <rect x="92" y="96" width="376" height="190" rx="10" fill="#1b1426" transform="rotate(-4 280 205)"/>
+  <polygon points="260,155 325,190 260,225" fill="url(#acc)" transform="rotate(-4 280 205)"/>
+  <rect x="330" y="135" width="390" height="240" rx="18" fill="#0d0d18" stroke="#f97316" stroke-width="2.5" transform="rotate(3 525 255)"/>
+  <rect x="352" y="158" width="220" height="22" rx="6" fill="url(#acc)" transform="rotate(3 525 255)"/>
+  <rect x="352" y="196" width="340" height="14" rx="4" fill="rgba(255,255,255,0.22)" transform="rotate(3 525 255)"/>
+  <rect x="352" y="222" width="280" height="14" rx="4" fill="rgba(255,255,255,0.12)" transform="rotate(3 525 255)"/>
+  <rect x="352" y="266" width="140" height="44" rx="8" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="1.5" transform="rotate(3 525 255)"/>
+  <text x="422" y="295" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="18" fill="#ffc846" transform="rotate(3 525 255)">HIGH CTR</text>
+  <text x="72" y="438" font-family="Arial Black, sans-serif" font-size="38" fill="#f2f0ea" letter-spacing="2">50+ VIRAL PSD PACK</text>
+  <text x="72" y="466" font-family="Arial, sans-serif" font-size="16" fill="#b3b3ba" letter-spacing="3">YOUTUBE THUMBNAIL TEMPLATES • 4K</text>
+</svg>

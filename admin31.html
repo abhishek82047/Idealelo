@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Idea Lelo Store</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    (function() {
+      const t = localStorage.getItem('idealelo_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="grid-bg"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar scrolled">
+    <a href="index.html" class="logo">
+      <img src="assets/logo.jpg" alt="Idea Lelo Logo" class="brand-logo-img">
+      IDEA LELO<span>.ADMIN</span>
+    </a>
+    <ul class="nav-links" style="display:flex;align-items:center;gap:0.8rem;">
+      <li><button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Mode" title="Switch Light / Dark Mode">
+        <span class="theme-icon-wrap">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+      </button></li>
+      <li><a href="index.html" class="nav-cta nav-cta-outline">← View Storefront</a></li>
+    </ul>
+  </nav>
+
+  <!-- Admin Workspace -->
+  <main class="admin-shell" id="adminWorkspace">
+    <div class="admin-header">
+      <div>
+        <div class="section-label">STORE MANAGEMENT</div>
+        <h1 class="section-title" style="margin-bottom:0;">ADMIN <em>DASHBOARD</em></h1>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <a href="index.html" target="_blank" class="btn-outline btn-sm">Open Storefront ↗</a>
+        <button type="button" class="btn-primary btn-sm" onclick="switchTab('publish')">Publish to GitHub</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button type="button" class="admin-tab active" data-tab="products">Products &amp; Badges</button>
+      <button type="button" class="admin-tab" data-tab="categories">Categories</button>
+      <button type="button" class="admin-tab" data-tab="settings">Razorpay &amp; Settings</button>
+      <button type="button" class="admin-tab" data-tab="publish">GitHub Pages Sync</button>
+    </div>
+
+    <!-- TAB 1: PRODUCTS -->
+    <section id="tab-products" class="tab-pane">
+      <div class="admin-grid-2">
+        <!-- Product Form -->
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+            <h3 id="formHeading" style="margin:0;">Add New Digital Product</h3>
+            <button type="button" id="cancelEditBtn" class="btn-outline btn-sm" style="display:none;">Cancel Edit</button>
+          </div>
+          <form id="productForm" class="form-grid">
+            <input type="hidden" id="prodId">
+
+            <div class="form-group full">
+              <label for="prodTitle">Product Title *</label>
+              <input type="text" id="prodTitle" class="form-control" placeholder="e.g. 50+ Viral YouTube Thumbnail PSD Pack" required>
+            </div>
+
+            <div class="form-group">
+              <label for="prodCategory">Category *</label>
+              <select id="prodCategory" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="prodFeatures">Feature Tags (comma separated)</label>
+              <input type="text" id="prodFeatures" class="form-control" placeholder="4K PSD, Instant Link, Commercial Use">
+            </div>
+
+            <div class="form-group">
+              <label for="prodMrp">MRP (₹)</label>
+              <input type="number" id="prodMrp" class="form-control" min="0" value="499" placeholder="499">
+            </div>
+
+            <div class="form-group">
+              <label for="prodSalePrice">Sale Price (₹) — 0 = FREE *</label>
+              <input type="number" id="prodSalePrice" class="form-control" min="0" value="49" required>
+            </div>
+
+            <div class="form-group full">
+              <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);padding:0.65rem 0.9rem;border-radius:8px;font-size:0.82rem;">
+                <span>Pricing Mode: <strong id="calcModeLabel" style="color:var(--gold);">Paid via Razorpay</strong></span>
+                <span>Auto Discount: <strong id="calcDiscountLabel" style="color:#4ade80;">90% OFF</strong></span>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                <label>Download Links &amp; Custom Button Text *</label>
+                <button type="button" class="btn-outline btn-sm" id="addDownloadLinkBtn">+ Add Another Link</button>
+              </div>
+              <div class="download-links-builder" id="downloadLinksBuilder"></div>
+              <small style="color:var(--muted);font-size:0.75rem;">Add 1 or multiple links (e.g., Button Text: "Download PSD Pack" / "Link 1", URL: https://...)</small>
+            </div>
+
+            <div class="form-group full">
+              <label for="prodImage">Cover Image URL (or pick preset below)</label>
+              <input type="text" id="prodImage" class="form-control" value="assets/cover-thumbnails.svg" placeholder="https://... or assets/cover-thumbnails.svg">
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.45rem;">
+                <button type="button" class="btn-outline btn-sm preset-img" data-src="assets/cover-thumbnails.svg">Thumbnails</button>
+                <button type="button" class="btn-outline btn-sm preset-img" data-src="assets/cover-uikit.svg">UI Kit</button>
+                <button type="button" class="btn-outline btn-sm preset-img" data-src="assets/cover-sfx.svg">LUTs/SFX</button>
+                <button type="button" class="btn-outline btn-sm preset-img" data-src="assets/cover-logos.svg">Logos</button>
+                <button type="button" class="btn-outline btn-sm preset-img" data-src="assets/cover-shopify.svg">Shopify</button>
+                <button type="button" class="btn-outline btn-sm preset-img" data-src="assets/cover-reels.svg">Reels</button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="prodDesc">Description *</label>
+              <textarea id="prodDesc" class="form-control" placeholder="Describe what's inside this digital product..." required></textarea>
+            </div>
+
+            <!-- Corner 2 Custom Badge Controls -->
+            <div class="form-group full" style="border-top:1px solid var(--glass-b);padding-top:1rem;margin-top:0.3rem;">
+              <label style="color:var(--accent2);">Corner 2 Custom Badge (Leave text blank to hide)</label>
+            </div>
+
+            <div class="form-group">
+              <label for="prodBadgeText">Custom Badge Text</label>
+              <input type="text" id="prodBadgeText" class="form-control" placeholder="e.g. TRENDING, HOT, NEW (or blank)">
+            </div>
+
+            <div class="form-group">
+              <label for="prodBadgeShape">Badge Shape</label>
+              <select id="prodBadgeShape" class="form-control">
+                <option value="pill">Pill (Rounded Full)</option>
+                <option value="rounded">Rounded Box</option>
+                <option value="sharp">Sharp Tag</option>
+                <option value="ribbon">Slanted Ribbon</option>
+                <option value="chamfer">Cyber Chamfer</option>
+                <option value="ticket">Dashed Ticket</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="prodBadgeColor">Badge Color</label>
+              <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;">
+                <input type="color" id="prodBadgeColor" value="#a855f7" style="width:46px;height:36px;border:none;background:none;cursor:pointer;">
+                <div class="color-swatches">
+                  <button type="button" class="swatch-btn" data-color="#a855f7" style="background:#a855f7;" title="Neon Purple"></button>
+                  <button type="button" class="swatch-btn" data-color="#d946ef" style="background:#d946ef;" title="Neon Magenta"></button>
+                  <button type="button" class="swatch-btn" data-color="#22d3ee" style="background:#22d3ee;" title="Neon Cyan"></button>
+                  <button type="button" class="swatch-btn" data-color="#fde047" style="background:#fde047;" title="Electric Gold"></button>
+                  <button type="button" class="swatch-btn" data-color="#22c55e" style="background:#22c55e;" title="Neon Green"></button>
+                  <button type="button" class="swatch-btn" data-color="#ef4444" style="background:#ef4444;" title="Crimson"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full" style="margin-top:0.5rem;">
+              <button type="submit" class="btn-primary" id="saveProdBtn">Save Digital Product</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Card Preview -->
+        <div class="panel-card" style="position:sticky;top:5.5rem;">
+          <h3>Live Home Card Preview</h3>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;">Top-left shows auto discount %. Top-right shows your custom badge only if text is entered.</p>
+          <div id="liveCardPreview"></div>
+        </div>
+      </div>
+
+      <!-- Existing Products Table -->
+      <div class="panel-card" style="margin-top:1.8rem;">
+        <h3>All Digital Products (<span id="adminProdCount">0</span>)</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Title &amp; Category</th>
+                <th>Pricing</th>
+                <th>Custom Badge</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CATEGORIES -->
+    <section id="tab-categories" class="tab-pane" style="display:none;">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3>Add New Category</h3>
+          <form id="categoryForm" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <input type="text" id="newCategoryName" class="form-control" style="flex:1;min-width:200px;" placeholder="e.g. Premiere Presets, Notion Templates" required>
+            <button type="submit" class="btn-primary">Add Category</button>
+          </form>
+        </div>
+        <div class="panel-card">
+          <h3>Active Categories</h3>
+          <div id="adminCategoriesList" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RAZORPAY & SETTINGS -->
+    <section id="tab-settings" class="tab-pane" style="display:none;">
+      <div class="panel-card" style="max-width:720px;">
+        <h3>Razorpay &amp; Store Configuration</h3>
+        <form id="settingsForm" class="form-grid">
+          <div class="form-group">
+            <label for="cfgStoreName">Store Name</label>
+            <input type="text" id="cfgStoreName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="cfgCurrency">Currency</label>
+            <input type="text" id="cfgCurrency" class="form-control" value="INR" readonly>
+          </div>
+          <div class="form-group full">
+            <label for="cfgTagline">Hero Tagline</label>
+            <input type="text" id="cfgTagline" class="form-control">
+          </div>
+          <div class="form-group full">
+            <label for="cfgRazorpayKey">Razorpay Key ID (rzp_live_... or rzp_test_...)</label>
+            <input type="text" id="cfgRazorpayKey" class="form-control" placeholder="rzp_test_xxxxxxxxxxxxxx">
+            <small style="color:var(--muted);font-size:0.76rem;">Get your Key ID from Razorpay Dashboard → Account &amp; Settings → API Keys. Safe to use client-side Key ID.</small>
+          </div>
+          <div class="form-group">
+            <label for="cfgWhatsapp">Support / WhatsApp URL</label>
+            <input type="url" id="cfgWhatsapp" class="form-control" placeholder="https://wa.me/919999999999">
+          </div>
+          <div class="form-group">
+            <label for="cfgPasscode">Admin Passcode</label>
+            <input type="text" id="cfgPasscode" class="form-control" required>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: GITHUB PAGES SYNC -->
+    <section id="tab-publish" class="tab-pane" style="display:none;">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3>Option A: 1-Click Publish to GitHub Repo</h3>
+          <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.2rem;line-height:1.6;">
+            Because GitHub Pages hosts static files, your edits are currently saved in your browser. Click Publish below to commit <code style="color:var(--gold);">data/products.json</code> directly to your GitHub repository so all visitors see the updates!
+          </p>
+          <form id="githubPublishForm" class="form-grid">
+            <div class="form-group">
+              <label for="ghOwner">GitHub Username</label>
+              <input type="text" id="ghOwner" class="form-control" placeholder="e.g. abhishekrajput" required>
+            </div>
+            <div class="form-group">
+              <label for="ghRepo">Repository Name</label>
+              <input type="text" id="ghRepo" class="form-control" placeholder="e.g. idea-lelo-store" required>
+            </div>
+            <div class="form-group">
+              <label for="ghBranch">Branch</label>
+              <input type="text" id="ghBranch" class="form-control" value="main" required>
+            </div>
+            <div class="form-group">
+              <label for="ghToken">GitHub Personal Access Token</label>
+              <input type="password" id="ghToken" class="form-control" placeholder="github_pat_..." required>
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn-primary" id="ghPublishBtn">Publish Live to GitHub</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3>Option B: Manual JSON Export / Reset</h3>
+          <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.2rem;line-height:1.6;">
+            Prefer uploading manually? Download <code style="color:var(--gold);">products.json</code> and replace <code style="color:var(--gold);">data/products.json</code> in your GitHub repository.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:0.85rem;">
+            <button type="button" class="btn-primary" id="exportJsonBtn">Download products.json</button>
+            <button type="button" class="btn-outline btn-danger" id="resetCacheBtn">Reset Local Edits to Repo File</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

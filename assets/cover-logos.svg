@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#04040a"/>
+      <stop offset="100%" stop-color="#140914"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ffc846"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg4)"/>
+  <circle cx="400" cy="210" r="155" fill="rgba(249,115,22,0.12)" stroke="rgba(249,115,22,0.35)" stroke-width="2" stroke-dasharray="10 8"/>
+  <path d="M400 85 L505 130 V225 C505 290 455 335 400 355 C345 335 295 290 295 225 V130 Z" fill="#0d0d1a" stroke="url(#shield)" stroke-width="6"/>
+  <polygon points="400,142 446,215 412,215 432,285 354,205 390,205" fill="url(#shield)"/>
+  <text x="400" y="435" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="36" fill="#f2f0ea" letter-spacing="2">ESPORTS LOGO &amp; MASCOT KIT</text>
+  <text x="400" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#b3b3ba" letter-spacing="3">VECTOR AI + SVG + TRANSPARENT PNG</text>
+</svg>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idea Lelo Store — Smart Business & Marketing Ideas (@idea.lelo)</title>
+  <meta name="description" content="Hatke business & marketing ideas, digital toolkits, playbooks, and creator resources by @idea.lelo. Instant free downloads & Razorpay checkout.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+
+  <!-- Fonts matching Enough Editor aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    (function() {
+      const t = localStorage.getItem('idealelo_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <!-- Razorpay Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="grid-bg"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="logo">
+      <img src="assets/logo.jpg" alt="Idea Lelo Logo" class="brand-logo-img">
+      <span id="navStoreName" style="color:inherit;text-shadow:none;">IDEA LELO<span>.STORE</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#catalog" class="active">Products</a></li>
+      <li><a href="#catalog" onclick="filterByPrice('free')">Free Drops</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:0.7rem;">
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Mode" title="Switch Light / Dark Mode">
+        <span class="theme-icon-wrap">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+      </button>
+      <button class="nav-hamburger" id="hamburgerBtn" aria-label="Toggle Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#catalog" onclick="closeMobileMenu()">All Products</a>
+    <a href="#catalog" onclick="filterByPrice('free'); closeMobileMenu()">Free Drops</a>
+    <a href="#how-it-works" onclick="closeMobileMenu()">How It Works</a>
+    <button type="button" class="btn-outline" id="mobileThemeBtn" style="margin-top:0.5rem;">Switch Light / Dark Mode</button>
+  </div>
+
+  <!-- Hero Section -->
+  <header class="hero" id="heroSection">
+    <div class="hero-tag" id="heroTagline">SMART BUSINESS &amp; MARKETING IDEAS • @IDEA.LELO</div>
+    <h1 class="hero-name">
+      HATKE IDEAS.
+      <span class="stroke">EXECUTION READY.</span>
+    </h1>
+    <p class="hero-desc">
+      Smart business blueprints, marketing playbooks, 60-sec Hinglish reel kits, and digital resources by <strong>@idea.lelo</strong>. Free drops &amp; instant Razorpay delivery.
+    </p>
+    <div class="hero-btns">
+      <a href="#catalog" class="btn-primary">Explore Digital Drops</a>
+      <a href="https://www.instagram.com/idea.lelo/" target="_blank" rel="noopener" class="btn-outline">Follow @idea.lelo ↗</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="float-card">
+        <div class="num" id="statTotalProducts">0</div>
+        <div class="label">Digital Assets</div>
+      </div>
+      <div class="float-card">
+        <div class="num" id="statFreeProducts">0</div>
+        <div class="label">Free Downloads</div>
+      </div>
+      <div class="float-card">
+        <div class="num">INSTANT</div>
+        <div class="label">Link Delivery</div>
+      </div>
+      <div class="float-card">
+        <div class="num">RAZORPAY</div>
+        <div class="label">UPI &amp; Cards</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Marquee Strip -->
+  <div class="marquee-strip" id="marqueeStrip">
+    <div class="marquee-track">
+      <div class="m-item">HATKE BUSINESS IDEAS <span>✦</span></div>
+      <div class="m-item">SMART MARKETING PLAYBOOKS <span>✦</span></div>
+      <div class="m-item">60-SEC ANIMATED HINGLISH REELS <span>✦</span></div>
+      <div class="m-item">DAILY 2 NEW IDEAS • 1 PM &amp; 9 PM <span>✦</span></div>
+      <div class="m-item">INSTANT RAZORPAY DELIVERY <span>✦</span></div>
+      <div class="m-item">FREE CREATOR &amp; FOUNDER DROPS <span>✦</span></div>
+      <div class="m-item">HATKE BUSINESS IDEAS <span>✦</span></div>
+      <div class="m-item">SMART MARKETING PLAYBOOKS <span>✦</span></div>
+      <div class="m-item">60-SEC ANIMATED HINGLISH REELS <span>✦</span></div>
+      <div class="m-item">DAILY 2 NEW IDEAS • 1 PM &amp; 9 PM <span>✦</span></div>
+      <div class="m-item">INSTANT RAZORPAY DELIVERY <span>✦</span></div>
+      <div class="m-item">FREE CREATOR &amp; FOUNDER DROPS <span>✦</span></div>
+    </div>
+  </div>
+
+  <!-- Store Catalog -->
+  <main class="store-section" id="catalog">
+    <div class="section-label">DIGITAL STOREFRONT</div>
+    <h2 class="section-title">FEATURED <em>ASSETS &amp; PACKS</em></h2>
+
+    <div class="store-controls">
+      <div class="category-pills" id="categoryPills">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="search-filter-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search assets, packs...">
+        </div>
+        <select id="priceFilter" class="price-filter-select" aria-label="Filter by price">
+          <option value="all">All Prices</option>
+          <option value="free">Free (₹0)</option>
+          <option value="paid">Paid Assets</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <!-- Product cards rendered dynamically -->
+    </div>
+
+    <div id="emptyState" style="display:none;text-align:center;padding:4rem 1rem;color:var(--muted);">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--text);margin-bottom:0.5rem;">NO ASSETS FOUND</h3>
+      <p>Try another category or clear your search filter.</p>
+    </div>
+  </main>
+
+  <!-- How It Works -->
+  <section class="store-section" id="how-it-works" style="padding-top:1rem;">
+    <div class="section-label">SEAMLESS DELIVERY</div>
+    <h2 class="section-title">HOW IT <em>WORKS</em></h2>
+    <div class="product-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+      <div class="panel-card">
+        <div class="card-cat">STEP 01</div>
+        <h3 style="margin-bottom:0.5rem;">Pick Your Asset</h3>
+        <p style="color:var(--muted);font-size:0.88rem;">Browse by category or open any direct product link to inspect features, preview, and discount pricing.</p>
+      </div>
+      <div class="panel-card">
+        <div class="card-cat">STEP 02</div>
+        <h3 style="margin-bottom:0.5rem;">Free or Razorpay</h3>
+        <p style="color:var(--muted);font-size:0.88rem;">₹0 products unlock in one click. Paid products open secure Razorpay checkout (UPI, Cards, NetBanking).</p>
+      </div>
+      <div class="panel-card">
+        <div class="card-cat">STEP 03</div>
+        <h3 style="margin-bottom:0.5rem;">Instant Download</h3>
+        <p style="color:var(--muted);font-size:0.88rem;">Your digital asset link unlocks immediately on screen — no waiting, no complicated signups.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Page Product Detail View (Opens on click or #product= link) -->
+  <section class="product-page-view" id="productPageView" style="display:none;">
+    <div class="product-page-topbar">
+      <button type="button" class="btn-outline btn-sm" id="backToStoreBtn">← Back to All Products</button>
+      <button type="button" class="btn-outline btn-sm" id="copyLinkBtn">Copy Direct Link</button>
+    </div>
+
+    <div class="product-page-grid">
+      <div class="product-page-media">
+        <img id="modalImg" src="" alt="Product Preview">
+        <span id="modalDiscountBadge" class="badge-discount" style="display:none;"></span>
+        <span id="modalCustomBadge" class="badge-custom" style="display:none;"></span>
+      </div>
+
+      <div class="product-page-info">
+        <div class="modal-meta-row">
+          <span class="card-cat" id="modalCategory" style="margin:0;">CATEGORY</span>
+        </div>
+        <h1 class="modal-title" id="modalTitle" style="font-size:clamp(2.1rem,4vw,3rem);">Product Title</h1>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-features" id="modalFeatures"></div>
+
+        <div class="modal-purchase-bar">
+          <div>
+            <div style="font-size:0.7rem;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Price</div>
+            <div class="price-block" id="modalPriceBlock"></div>
+          </div>
+          <div class="modal-actions" id="modalActionWrap"></div>
+        </div>
+
+        <div class="unlocked-banner" id="modalUnlockedBanner" style="display:none;">
+          <div>
+            <strong style="color:#4ade80;font-family:'Syne',sans-serif;font-size:0.85rem;letter-spacing:0.06em;">✓ ASSET UNLOCKED &amp; READY</strong>
+            <div id="modalPaymentRef" style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem;"></div>
+          </div>
+          <div class="multi-download-grid" id="modalDownloadList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <a href="index.html" class="logo">
+      <img src="assets/logo.jpg" alt="Idea Lelo Logo" class="brand-logo-img">
+      <span id="footerLogo" style="color:inherit;text-shadow:none;">IDEA LELO<span>.STORE</span></span>
+    </a>
+    <p class="footer-copy">© 2026 Idea Lelo Store • Built for Creators &amp; Hosted on GitHub Pages</p>
+    <div style="display:flex;gap:0.75rem;align-items:center;">
+      <a href="https://www.instagram.com/idea.lelo/" target="_blank" rel="noopener" class="btn-outline btn-sm">Instagram @idea.lelo ↗</a>
+      <a href="#" id="supportLink" target="_blank" rel="noopener" class="btn-outline btn-sm" style="display:none;">WhatsApp Support</a>
+    </div>
+  </footer>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
