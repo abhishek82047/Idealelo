@@ -2372,11 +2372,14 @@ footer {
     font-size: 0.76rem;
   }
   .ai-bot-panel {
-    right: 0.75rem;
-    left: 0.75rem;
+    top: 0.65rem;
+    bottom: 0.65rem;
+    right: 0.65rem;
+    left: 0.65rem;
     width: auto;
-    bottom: 8.6rem;
-    height: 410px;
+    height: auto;
+    max-height: none;
+    border-radius: 16px;
   }
 }
 

@@ -1330,6 +1330,10 @@ function initAiBot() {
     chip.addEventListener('click', () => handleSend(chip.dataset.q || chip.textContent));
   });
 
+  input?.addEventListener('focus', () => {
+    setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 250);
+  });
+
   form?.addEventListener('submit', e => {
     e.preventDefault();
     const val = input.value;
