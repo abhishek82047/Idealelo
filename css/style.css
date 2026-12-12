@@ -1431,7 +1431,7 @@ textarea.form-control {
 footer {
   position: relative;
   z-index: 1;
-  padding: 2.2rem 3rem;
+  padding: 2.2rem 3rem 6.5rem;
   border-top: 1px solid var(--glass-b);
   display: flex;
   align-items: center;
@@ -1482,7 +1482,7 @@ footer {
     padding: 5.5rem 1rem 3rem;
   }
   footer {
-    padding: 1.8rem 1.2rem;
+    padding: 1.8rem 1.2rem 6.2rem;
     justify-content: center;
     text-align: center;
   }

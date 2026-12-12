@@ -117,10 +117,11 @@ function applyStoreSettings() {
   if (s.storeTagline) {
     document.getElementById('heroTagline').textContent = s.storeTagline;
   }
-  if (s.supportWhatsapp) {
-    const sup = document.getElementById('supportLink');
-    sup.href = s.supportWhatsapp;
-    sup.style.display = 'inline-flex';
+  if (s.contactEmail) {
+    const gmailBtn = document.getElementById('gmailSupportLink');
+    if (gmailBtn) {
+      gmailBtn.href = `mailto:${encodeURIComponent(s.contactEmail)}`;
+    }
   }
 
   const products = StoreEngine.getProducts();
