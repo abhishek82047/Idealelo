@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindEvents();
   handleDeepLink();
   startLiveCatalogSync();
+  recoverPendingMobilePayment();
   setTimeout(() => {
     const ht = document.getElementById('hireToast');
     if (ht && !sessionStorage.getItem('idealelo_hire_dismissed')) {
@@ -711,6 +712,47 @@ function startRazorpayCheckout(product) {
   openBuyerDetailsModal(product, false);
 }
 
+const PENDING_ORDER_KEY = 'idealelo_pending_order_v1';
+
+async function recoverPendingMobilePayment() {
+  if (!window.location.protocol.startsWith('http')) return;
+  let pending;
+  try {
+    pending = JSON.parse(localStorage.getItem(PENDING_ORDER_KEY) || 'null');
+  } catch {
+    return;
+  }
+  if (!pending || !pending.orderId || !pending.productId) return;
+  // Ignore stale pending orders older than 30 minutes
+  if (Date.now() - (pending.ts || 0) > 30 * 60 * 1000) {
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    return;
+  }
+  if (StoreEngine.isUnlocked(pending.productId)) {
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/check-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pending)
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.paid) {
+      localStorage.removeItem(PENDING_ORDER_KEY);
+      const prod = StoreEngine.getProductById(pending.productId);
+      if (prod) {
+        onPaymentSuccess(prod, data.paymentId, data.downloadLinks, data.emailSent ? pending.buyerEmail : null);
+      }
+    }
+  } catch {
+    // ignore transient error
+  }
+}
+
 async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
   const payBtn = document.getElementById('razorpayPayBtn');
   if (payBtn) {
@@ -742,6 +784,15 @@ async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
           return;
         }
 
+        // Save pending order so returning from GPay/UPI app auto-unlocks even if callback is interrupted
+        localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
+          orderId: orderData.orderId,
+          productId: product.id,
+          buyerName,
+          buyerEmail,
+          ts: Date.now()
+        }));
+
         const rzp = new Razorpay({
           key: orderData.keyId,
           amount: orderData.amount,
@@ -755,6 +806,7 @@ async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
             email: buyerEmail
           },
           handler: async function (response) {
+            localStorage.removeItem(PENDING_ORDER_KEY);
             const actionWrap = document.getElementById('modalActionWrap');
             if (actionWrap) {
               actionWrap.innerHTML = `<span style="color:var(--lemon);font-weight:700;font-size:0.82rem;">⚡ Unlocking your links...</span>`;
@@ -787,7 +839,7 @@ async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
           theme: { color: '#a855f7' },
           modal: {
             ondismiss: function () {
-              showToast('Payment cancelled.');
+              recoverPendingMobilePayment();
               resetPayBtn(product);
             }
           }
@@ -1112,9 +1164,15 @@ function startLiveCatalogSync() {
 
   setInterval(checkForUpdates, 10000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkForUpdates();
+    if (document.visibilityState === 'visible') {
+      checkForUpdates();
+      recoverPendingMobilePayment();
+    }
   });
-  window.addEventListener('focus', checkForUpdates);
+  window.addEventListener('focus', () => {
+    checkForUpdates();
+    recoverPendingMobilePayment();
+  });
 }
 
 function escapeHtml(str) {
