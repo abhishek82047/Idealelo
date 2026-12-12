@@ -378,18 +378,8 @@
             </div>
             <div style="background:var(--bg);border:1px solid var(--glass-b);padding:0.9rem;border-radius:10px;">
               <strong style="color:var(--lemon);">Step 3: Add Keys in Vercel Dashboard</strong>
-              <p style="color:var(--muted);margin:0.3rem 0 0.5rem;">Go to Vercel → Project → Settings → Environment Variables, add <code style="color:var(--text);">GMAIL_USER</code>, <code style="color:var(--text);">GMAIL_APP_PASSWORD</code>, or <code style="color:var(--text);">GMAIL_APPS_SCRIPT_URL</code> (for 100% Primary Inbox delivery), then Redeploy.</p>
+              <p style="color:var(--muted);margin:0.3rem 0 0.5rem;">Go to Vercel → Project → Settings → Environment Variables, add <code style="color:var(--text);">GMAIL_USER</code> and <code style="color:var(--text);">GMAIL_APP_PASSWORD</code>, then Redeploy.</p>
               <a href="https://vercel.com/dashboard" target="_blank" rel="noopener" class="btn-outline btn-sm">Open Vercel Dashboard ↗</a>
-            </div>
-            <div style="background:var(--bg);border:1px solid var(--glass-b);padding:0.9rem;border-radius:10px;">
-              <strong style="color:var(--lemon);">Primary Inbox Boost: Google Apps Script</strong>
-              <p style="color:var(--muted);margin:0.3rem 0 0.5rem;">Open <a href="https://script.google.com" target="_blank" rel="noopener" style="color:var(--accent2);">script.google.com</a> with your Gmail, paste this code, Deploy as Web App (Anyone), and put the URL in Vercel as <code style="color:var(--text);">GMAIL_APPS_SCRIPT_URL</code>:</p>
-              <pre style="background:rgba(0,0,0,0.4);padding:0.65rem;border-radius:6px;font-size:0.74rem;overflow-x:auto;color:#e2ff00;margin:0;">function doPost(e) {
-  var d = JSON.parse(e.postData.contents);
-  GmailApp.sendEmail(d.to, d.subject, d.text, { htmlBody: d.html });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
             </div>
           </div>
         </div>

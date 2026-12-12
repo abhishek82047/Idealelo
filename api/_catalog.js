@@ -120,41 +120,34 @@ export function verifyAccessToken(productId, token) {
 }
 
 /**
- * Sends a properly drafted HTML + plain-text email via Google Apps Script or Gmail SMTP.
+ * Sends a clean HTML + plain-text email directly via Gmail SMTP (nodemailer).
  */
-export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, paymentId, siteOrigin }) {
+export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, paymentId }) {
   const gmailUser = (process.env.GMAIL_USER || '').trim();
   const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
-  const appsScriptUrl = (process.env.GMAIL_APPS_SCRIPT_URL || '').trim();
 
-  if (!buyerEmail || (!appsScriptUrl && (!gmailUser || !gmailPass))) {
+  if (!buyerEmail || !gmailUser || !gmailPass) {
     return false;
   }
 
   const safeName = (buyerName || 'Creator').trim();
-  const token = createAccessToken(product.id);
-  const origin = siteOrigin || 'https://idealelo.vercel.app';
-  const accessUrl = `${origin}/?access=${token}#product=${encodeURIComponent(product.id)}`;
-
   const links = Array.isArray(product.downloadLinks) && product.downloadLinks.length > 0
     ? product.downloadLinks.filter(l => l && l.url)
     : (product.downloadUrl ? [{ label: 'Download Now', url: product.downloadUrl }] : []);
 
-  const subject = `Your ${product.title} is ready — Idea Lelo Store`;
+  const subject = `Your ${product.title} Download Links — Idea Lelo Store`;
 
   const plainLines = links.map((l, i) => `${i + 1}. ${l.label || `Download File ${i + 1}`}: ${l.url}`).join('\n');
   const textBody = [
     `Hi ${safeName},`,
     ``,
     `Thank you for getting "${product.title}" from Idea Lelo Store.`,
-    `Payment / Order ID: ${paymentId}`,
+    `Payment / Reference ID: ${paymentId}`,
     ``,
     `Your Download Links:`,
     plainLines,
     ``,
-    `Backup Access Page: ${accessUrl}`,
-    ``,
-    `Keep this email saved for lifetime access to your files. Reply anytime if you need help.`,
+    `Keep this email saved for lifetime access to your files.`,
     ``,
     `Best regards,`,
     `Idea Lelo Store (@idea.lelo)`
@@ -173,14 +166,11 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
       <h2 style="margin:0 0 8px;font-size:20px;color:#7c3aed;">Idea Lelo Store</h2>
       <p style="margin:0 0 12px;font-size:15px;color:#1f2937;">Hi <strong>${safeName}</strong>,</p>
       <p style="margin:0 0 16px;font-size:14px;color:#4b5563;line-height:1.6;">
-        Thank you for getting <strong>${product.title}</strong>! Your access is confirmed (Ref: <strong>${paymentId}</strong>). Use the buttons below to download your files anytime:
+        Thank you for getting <strong>${product.title}</strong>! Your access is confirmed (Ref: <strong>${paymentId}</strong>). Click below to download your files anytime:
       </p>
       <div style="margin:16px 0;padding:14px 16px;background:#f9f7ff;border:1px solid #e9d5ff;border-radius:10px;">
         ${linksHtml}
       </div>
-      <p style="margin:14px 0 0;font-size:13px;color:#4b5563;">
-        You can also <a href="${accessUrl}" style="color:#7c3aed;font-weight:600;">open your product access page</a> anytime.
-      </p>
       <p style="margin:16px 0 0;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:12px;">
         Sent by Idea Lelo Store (@idea.lelo) • Keep this email for lifetime access.
       </p>
@@ -188,33 +178,18 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
   `;
 
   try {
-    if (appsScriptUrl) {
-      const gasRes = await fetch(appsScriptUrl, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ to: buyerEmail, subject, text: textBody, html: htmlBody })
-      });
-      const gasText = await gasRes.text();
-      if (gasRes.ok && gasText.includes('ok')) {
-        return true;
-      }
-    }
-
-    if (gmailUser && gmailPass) {
-      const transporter = getTransporter(gmailUser, gmailPass);
-      await transporter.sendMail({
-        from: `"Idea Lelo Store" <${gmailUser}>`,
-        replyTo: gmailUser,
-        to: buyerEmail,
-        subject,
-        text: textBody,
-        html: htmlBody
-      });
-      return true;
-    }
+    const transporter = getTransporter(gmailUser, gmailPass);
+    await transporter.sendMail({
+      from: `"Idea Lelo Store" <${gmailUser}>`,
+      replyTo: gmailUser,
+      to: buyerEmail,
+      subject,
+      text: textBody,
+      html: htmlBody
+    });
+    return true;
   } catch (err) {
-    console.error('Email delivery failed:', err.message);
+    console.error('Gmail SMTP delivery failed:', err.message);
   }
   return false;
 }
