@@ -136,7 +136,7 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
     : (product.downloadUrl ? [{ label: 'Download Now', url: product.downloadUrl }] : []);
 
   const shortRef = String(paymentId || '').slice(-6).toUpperCase();
-  const subject = `Order Confirmed: ${product.title} (Receipt #${shortRef})`;
+  const subject = `Idea Lelo — Order Confirmed: ${product.title} (Receipt #${shortRef})`;
 
   const plainLines = links.map((l, i) => `${i + 1}. ${l.label || `Download File ${i + 1}`}: ${l.url}`).join('\n');
   const textBody = [
