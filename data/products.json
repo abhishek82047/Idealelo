@@ -15,32 +15,5 @@
     "Digital Toolkits",
     "Free Drops"
   ],
-  "products": [
-    {
-      "id": "atest-b4kp",
-      "title": "Atest",
-      "category": "Business Ideas",
-      "description": "HAAAA",
-      "image": "assets/cover-sfx.svg",
-      "downloadUrl": "https://drive.google.com/drive/folders/1uV9I7EwxOCxhS9LmA-lORjVB2s-xPkvS",
-      "downloadLinks": [
-        {
-          "label": "Download Now",
-          "url": "https://drive.google.com/drive/folders/1uV9I7EwxOCxhS9LmA-lORjVB2s-xPkvS"
-        }
-      ],
-      "mrp": 499,
-      "salePrice": 1,
-      "badgeText": "trend",
-      "badgeColor": "#a855f7",
-      "badgeShape": "ribbon",
-      "features": [
-        "4k",
-        "2k",
-        "Html file",
-        "readme"
-      ],
-      "createdAt": "2026-12-12T15:50:35.357Z"
-    }
-  ]
+  "products": []
 }
