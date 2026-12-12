@@ -13,10 +13,14 @@ const StoreEngine = {
   data: null,
 
   async init(adminPasscode = '') {
-    // 1. Only use localStorage cache if admin has unpublished local edits
+    const isAdminMode = Boolean(adminPasscode);
+    const isHttp = window.location.protocol.startsWith('http');
+
+    // 1. In Admin mode, use unpublished localStorage edits if present;
+    //    On public Storefront over HTTP/Vercel, ALWAYS fetch /api/products so button price & Razorpay price NEVER mismatch!
     const isDirty = localStorage.getItem(DIRTY_KEY) === '1';
     const localRaw = localStorage.getItem(STORAGE_KEY);
-    if (isDirty && localRaw) {
+    if ((isAdminMode || !isHttp) && isDirty && localRaw) {
       try {
         this.data = JSON.parse(localRaw);
         return this.data;
@@ -68,8 +72,27 @@ const StoreEngine = {
     localStorage.setItem(DIRTY_KEY, '1');
   },
 
-  hasUnpublishedEdits() {
-    return localStorage.getItem(DIRTY_KEY) === '1';
+  async syncToServer(adminPasscode) {
+    if (!window.location.protocol.startsWith('http') || !adminPasscode) {
+      return { synced: false };
+    }
+    try {
+      const res = await fetch('/api/save-catalog', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-passcode': adminPasscode
+        },
+        body: JSON.stringify(this.data)
+      });
+      const result = await res.json();
+      if (res.ok && result.synced) {
+        localStorage.removeItem(DIRTY_KEY);
+      }
+      return result;
+    } catch (err) {
+      return { synced: false, error: err.message };
+    }
   },
 
   getSettings() {

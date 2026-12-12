@@ -290,7 +290,9 @@ function removeProduct(id) {
   if (!confirm('Delete this digital product?')) return;
   StoreEngine.deleteProduct(id);
   renderAdminProducts();
-  showToast('Product deleted.');
+  StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
+    showToast(res?.synced ? 'Product deleted & synced live!' : 'Product deleted locally.');
+  });
 }
 
 async function copyProductLink(id) {
@@ -327,7 +329,9 @@ function removeCategory(name) {
   StoreEngine.deleteCategory(name);
   populateCategorySelect();
   renderAdminCategories();
-  showToast('Category removed.');
+  StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
+    showToast(res?.synced ? 'Category removed & synced live!' : 'Category removed locally.');
+  });
 }
 
 function populateSettingsForm() {
@@ -459,7 +463,14 @@ function bindAdminEvents() {
     renderAdminProducts();
     renderAdminCategories();
     resetProductForm();
-    showToast(existingId ? 'Product updated! Remember to Publish to GitHub.' : 'Product added! Remember to Publish to GitHub.');
+    const pass = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
+    StoreEngine.syncToServer(pass).then(res => {
+      if (res?.synced) {
+        showToast('Saved & synced live! Vercel updating (~20s).');
+      } else {
+        showToast(existingId ? 'Saved locally! Set GITHUB_TOKEN in Vercel for auto live sync.' : 'Added locally! Set GITHUB_TOKEN in Vercel for auto live sync.');
+      }
+    });
   });
 
   // Add Category
@@ -470,7 +481,9 @@ function bindAdminEvents() {
       document.getElementById('newCategoryName').value = '';
       populateCategorySelect();
       renderAdminCategories();
-      showToast('Category added!');
+      StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
+        showToast(res?.synced ? 'Category added & synced live!' : 'Category added locally.');
+      });
     } else {
       showToast('Category already exists or invalid.');
     }
@@ -486,7 +499,9 @@ function bindAdminEvents() {
       supportWhatsapp: document.getElementById('cfgWhatsapp').value.trim(),
       adminPasscode: document.getElementById('cfgPasscode').value.trim() || 'admin123'
     });
-    showToast('Settings saved! Publish to GitHub to make live.');
+    StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
+      showToast(res?.synced ? 'Settings saved & synced live!' : 'Settings saved locally.');
+    });
   });
 
   // Gmail Settings save
@@ -494,7 +509,9 @@ function bindAdminEvents() {
     e.preventDefault();
     const email = document.getElementById('cfgContactEmail').value.trim();
     StoreEngine.updateSettings({ contactEmail: email });
-    showToast('Gmail address saved! Also set GMAIL_USER & GMAIL_APP_PASSWORD in Vercel.');
+    StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
+      showToast(res?.synced ? 'Gmail address saved & synced live!' : 'Gmail address saved locally.');
+    });
   });
 
   // Export JSON
