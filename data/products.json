@@ -24,7 +24,7 @@
       "image": "assets/cover-thumbnails.svg",
       "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_THUMBNAIL_PACK",
       "mrp": 499,
-      "salePrice": 1,
+      "salePrice": 49,
       "badgeText": "BESTSELLER",
       "badgeColor": "#f97316",
       "badgeShape": "ribbon",
@@ -34,13 +34,7 @@
         "Smart Objects",
         "Instant Download"
       ],
-      "createdAt": "2026-12-01T10:00:00Z",
-      "downloadLinks": [
-        {
-          "label": "Download Now",
-          "url": "https://drive.google.com/uc?export=download&id=EXAMPLE_THUMBNAIL_PACK"
-        }
-      ]
+      "createdAt": "2026-12-01T10:00:00Z"
     },
     {
       "id": "obsidian-saas-ui-kit",
@@ -101,25 +95,6 @@
         "100% Free"
       ],
       "createdAt": "2026-12-04T10:00:00Z"
-    },
-    {
-      "id": "esports-mascot-logo-kit",
-      "title": "Esports & Gaming Mascot Logo Vector Kit",
-      "category": "Gaming Logos",
-      "description": "25+ customizable vector gaming shields, emblems, and typography lockups in AI, SVG, and transparent PNG formats.",
-      "image": "assets/cover-logos.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_LOGO_KIT",
-      "mrp": 599,
-      "salePrice": 99,
-      "badgeText": "",
-      "badgeColor": "#a855f7",
-      "badgeShape": "sharp",
-      "features": [
-        "Vector AI + SVG",
-        "Transparent PNG",
-        "Commercial License"
-      ],
-      "createdAt": "2026-12-05T10:00:00Z"
     }
   ]
 }
