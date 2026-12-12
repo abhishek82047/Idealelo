@@ -389,13 +389,17 @@ function resetProductForm() {
   updateLivePreview();
 }
 
-function removeProduct(id) {
+async function removeProduct(id) {
   if (!confirm('Delete this digital product?')) return;
   StoreEngine.deleteProduct(id);
   renderAdminProducts();
-  StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
-    showToast(res?.synced ? 'Product deleted & synced live!' : 'Product deleted locally.');
-  });
+  showToast('Deleting & syncing live...');
+  const res = await StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
+  if (res?.synced) {
+    showToast('Product deleted & live!');
+  } else {
+    showToast(res?.error ? `Delete sync error: ${res.error}` : 'Deleted locally only.');
+  }
 }
 
 async function copyProductLink(id) {

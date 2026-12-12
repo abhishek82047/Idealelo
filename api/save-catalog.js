@@ -38,26 +38,34 @@ export default async function handler(req, res) {
       'Content-Type': 'application/json'
     };
 
-    let sha;
-    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
-    if (getRes.ok) {
-      const existing = await getRes.json();
-      sha = existing.sha;
+    // Retry up to 3 times on 409 SHA conflict when multiple edits/deletes happen rapidly
+    let putRes;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let sha;
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+
+      const jsonStr = JSON.stringify(newData, null, 2);
+      const contentBase64 = Buffer.from(jsonStr, 'utf-8').toString('base64');
+
+      putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: 'Auto-update store catalog from /admin31',
+          content: contentBase64,
+          branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (putRes.ok || putRes.status !== 409) {
+        break;
+      }
     }
-
-    const jsonStr = JSON.stringify(newData, null, 2);
-    const contentBase64 = Buffer.from(jsonStr, 'utf-8').toString('base64');
-
-    const putRes = await fetch(apiUrl, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify({
-        message: 'Auto-update store catalog from /admin31',
-        content: contentBase64,
-        branch,
-        ...(sha ? { sha } : {})
-      })
-    });
 
     if (!putRes.ok) {
       const errBody = await putRes.json().catch(() => ({}));

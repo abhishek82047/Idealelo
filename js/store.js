@@ -72,27 +72,32 @@ const StoreEngine = {
     localStorage.setItem(DIRTY_KEY, '1');
   },
 
-  async syncToServer(adminPasscode) {
+  _syncQueue: Promise.resolve(),
+
+  syncToServer(adminPasscode) {
     if (!window.location.protocol.startsWith('http') || !adminPasscode) {
-      return { synced: false };
+      return Promise.resolve({ synced: false });
     }
-    try {
-      const res = await fetch('/api/save-catalog', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-passcode': adminPasscode
-        },
-        body: JSON.stringify(this.data)
-      });
-      const result = await res.json();
-      if (res.ok && result.synced) {
-        localStorage.removeItem(DIRTY_KEY);
+    this._syncQueue = this._syncQueue.then(async () => {
+      try {
+        const res = await fetch('/api/save-catalog', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-passcode': adminPasscode
+          },
+          body: JSON.stringify(this.data)
+        });
+        const result = await res.json();
+        if (res.ok && result.synced) {
+          localStorage.removeItem(DIRTY_KEY);
+        }
+        return result;
+      } catch (err) {
+        return { synced: false, error: err.message };
       }
-      return result;
-    } catch (err) {
-      return { synced: false, error: err.message };
-    }
+    });
+    return this._syncQueue;
   },
 
   getSettings() {
