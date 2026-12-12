@@ -2,9 +2,9 @@
   "settings": {
     "storeName": "IDEA LELO STORE",
     "storeTagline": "SMART BUSINESS & MARKETING IDEAS • @IDEA.LELO",
-    "razorpayKeyId": "",
+    "razorpayKeyId": "rzp_live_Str37B0pPOqai9",
     "currency": "INR",
-    "contactEmail": "idealelo.contact@gmail.com",
+    "contactEmail": "enougheditor31@gmail.com",
     "supportWhatsapp": "https://wa.me/919999999999",
     "adminPasscode": "admin123"
   },
@@ -28,7 +28,12 @@
       "badgeText": "BESTSELLER",
       "badgeColor": "#f97316",
       "badgeShape": "ribbon",
-      "features": ["50+ PSD Files", "4K Resolution", "Smart Objects", "Instant Download"],
+      "features": [
+        "50+ PSD Files",
+        "4K Resolution",
+        "Smart Objects",
+        "Instant Download"
+      ],
       "createdAt": "2026-12-01T10:00:00Z"
     },
     {
@@ -43,7 +48,12 @@
       "badgeText": "PRO KIT",
       "badgeColor": "#ffc846",
       "badgeShape": "chamfer",
-      "features": ["Figma + HTML/CSS", "180+ Components", "Mobile Responsive", "Lifetime Updates"],
+      "features": [
+        "Figma + HTML/CSS",
+        "180+ Components",
+        "Mobile Responsive",
+        "Lifetime Updates"
+      ],
       "createdAt": "2026-12-02T10:00:00Z"
     },
     {
@@ -58,7 +68,12 @@
       "badgeText": "HOT DEAL",
       "badgeColor": "#ef4444",
       "badgeShape": "pill",
-      "features": ["35+ .CUBE LUTs", "120+ WAV SFX", "Royalty Free", "All Editors"],
+      "features": [
+        "35+ .CUBE LUTs",
+        "120+ WAV SFX",
+        "Royalty Free",
+        "All Editors"
+      ],
       "createdAt": "2026-12-03T10:00:00Z"
     },
     {
@@ -73,7 +88,12 @@
       "badgeText": "FREE DROP",
       "badgeColor": "#22c55e",
       "badgeShape": "rounded",
-      "features": ["OS 2.0 Ready", "Plug & Play", "Fast Loading", "100% Free"],
+      "features": [
+        "OS 2.0 Ready",
+        "Plug & Play",
+        "Fast Loading",
+        "100% Free"
+      ],
       "createdAt": "2026-12-04T10:00:00Z"
     },
     {
@@ -88,23 +108,12 @@
       "badgeText": "",
       "badgeColor": "#a855f7",
       "badgeShape": "sharp",
-      "features": ["Vector AI + SVG", "Transparent PNG", "Commercial License"],
+      "features": [
+        "Vector AI + SVG",
+        "Transparent PNG",
+        "Commercial License"
+      ],
       "createdAt": "2026-12-05T10:00:00Z"
-    },
-    {
-      "id": "viral-reels-motion-pack",
-      "title": "Viral Reels & Shorts Motion Templates",
-      "category": "Video Assets",
-      "description": "9:16 vertical kinetic typography hooks, animated lower thirds, and smooth zoom transitions built for Instagram Reels & YouTube Shorts.",
-      "image": "assets/cover-reels.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_REELS_FREE",
-      "mrp": 0,
-      "salePrice": 0,
-      "badgeText": "NEW",
-      "badgeColor": "#06b6d4",
-      "badgeShape": "ticket",
-      "features": ["9:16 Vertical", "MOGRT + CapCut", "Free Forever"],
-      "createdAt": "2026-12-06T10:00:00Z"
     }
   ]
 }
