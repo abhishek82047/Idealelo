@@ -39,9 +39,10 @@
       <span id="navStoreName" style="color:inherit;text-shadow:none;">IDEA LELO<span>.STORE</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="#catalog" class="active">Products</a></li>
-      <li><a href="#catalog" onclick="filterByPrice('free')">Free Drops</a></li>
-      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#catalog" class="active" onclick="closeProductModal(true)">Home</a></li>
+      <li><a href="#all-products" onclick="event.preventDefault(); openAllProductsPage(true)">View All Products</a></li>
+      <li><a href="#catalog" onclick="closeProductModal(true); filterByPrice('free')">Free Drops</a></li>
+      <li><a href="#how-it-works" onclick="closeProductModal(true)">How It Works</a></li>
     </ul>
     <div style="display:flex;align-items:center;gap:0.7rem;">
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Mode" title="Switch Light / Dark Mode">
@@ -71,9 +72,10 @@
   <!-- Mobile Drawer -->
   <div class="mobile-menu" id="mobileMenu">
     <button type="button" class="mob-close-btn" id="mobileCloseBtn" aria-label="Close Menu">✕</button>
-    <a href="#catalog" onclick="closeMobileMenu()">All Products</a>
-    <a href="#catalog" onclick="filterByPrice('free'); closeMobileMenu()">Free Drops</a>
-    <a href="#how-it-works" onclick="closeMobileMenu()">How It Works</a>
+    <a href="#all-products" onclick="event.preventDefault(); closeMobileMenu(); openAllProductsPage(true)">View All Products</a>
+    <a href="#catalog" onclick="closeProductModal(true); closeMobileMenu()">Featured Drops</a>
+    <a href="#catalog" onclick="closeProductModal(true); filterByPrice('free'); closeMobileMenu()">Free Drops</a>
+    <a href="#how-it-works" onclick="closeProductModal(true); closeMobileMenu()">How It Works</a>
     <button type="button" class="btn-outline" id="mobileThemeBtn" style="margin-top:0.5rem;">Switch Light / Dark Mode</button>
   </div>
 
