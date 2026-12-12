@@ -17,13 +17,33 @@ function getTransporter(gmailUser, gmailPass) {
 }
 
 async function readJsonFromGithubOrDisk(relPath, fallbackVal) {
-  const token = process.env.GITHUB_TOKEN;
-  const repo = process.env.GITHUB_REPO || 'abhishek82047/Idealelo';
-  const branch = process.env.GITHUB_BRANCH || 'main';
+  const token = (process.env.GITHUB_TOKEN || '').trim();
+  const repo = (process.env.GITHUB_REPO || 'abhishek82047/Idealelo').trim();
+  const branch = (process.env.GITHUB_BRANCH || 'main').trim();
 
   if (token) {
     try {
-      const apiUrl = `https://api.github.com/repos/${repo}/contents/${relPath}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+      // 1. Get latest commit SHA on branch (never stale-cached by GitHub CDN)
+      const commitRes = await fetch(
+        `https://api.github.com/repos/${repo}/commits/${encodeURIComponent(branch)}?_t=${Date.now()}`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Cache-Control': 'no-cache'
+          },
+          cache: 'no-store'
+        }
+      );
+
+      let refToFetch = branch;
+      if (commitRes.ok) {
+        const commitData = await commitRes.json();
+        if (commitData?.sha) refToFetch = commitData.sha;
+      }
+
+      // 2. Fetch exact file at that immutable commit SHA
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${relPath}?ref=${encodeURIComponent(refToFetch)}`;
       const res = await fetch(apiUrl, {
         headers: {
           'Authorization': `Bearer ${token}`,

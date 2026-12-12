@@ -4,32 +4,13 @@
  * + Optional one-click GitHub REST API publish for live updates from Admin Panel.
  */
 
-const STORAGE_KEY = 'idealelo_store_data_v3';
-const DIRTY_KEY = 'idealelo_dirty_edits_v3';
 const UNLOCKED_KEY = 'idealelo_unlocked_products_v1';
-const GITHUB_CFG_KEY = 'idealelo_github_cfg_v1';
 
 const StoreEngine = {
   data: null,
 
   async init(adminPasscode = '') {
-    const isHttp = window.location.protocol.startsWith('http');
-
-    // Only use localStorage fallback when running offline via file://
-    if (!isHttp) {
-      const isDirty = localStorage.getItem(DIRTY_KEY) === '1';
-      const localRaw = localStorage.getItem(STORAGE_KEY);
-      if (isDirty && localRaw) {
-        try {
-          this.data = JSON.parse(localRaw);
-          return this.data;
-        } catch (e) {
-          console.warn('Corrupt local cache');
-        }
-      }
-    }
-
-    // 2. Otherwise always fetch fresh data from Vercel /api/products or local data/products.json
+    // Always fetch live data from server (/api/products); fallback to data/products.json offline
     const headers = adminPasscode ? { 'x-admin-passcode': adminPasscode } : {};
     const endpoints = window.location.protocol.startsWith('http')
       ? ['/api/products?v=' + Date.now(), 'data/products.json?v=' + Date.now()]
@@ -55,28 +36,25 @@ const StoreEngine = {
         currency: 'INR',
         supportWhatsapp: ''
       },
-      categories: ['Thumbnails', 'UI Kits', 'Video Assets'],
+      categories: ['Business Ideas', 'Marketing Playbooks', 'Reel Templates', 'Digital Toolkits'],
       products: []
     };
     return this.data;
   },
 
   async resetToRepoJson(adminPasscode = '') {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(DIRTY_KEY);
     return await this.init(adminPasscode);
   },
 
   saveLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
-    localStorage.setItem(DIRTY_KEY, '1');
+    // Live-server mode: no localStorage catalog caching
   },
 
   _syncQueue: Promise.resolve(),
 
   syncToServer(adminPasscode) {
     if (!window.location.protocol.startsWith('http') || !adminPasscode) {
-      return Promise.resolve({ synced: false });
+      return Promise.resolve({ synced: false, error: 'Live server required to save.' });
     }
     this._syncQueue = this._syncQueue.then(async () => {
       try {
@@ -88,9 +66,9 @@ const StoreEngine = {
           },
           body: JSON.stringify(this.data)
         });
-        const result = await res.json();
-        if (res.ok && result.synced) {
-          localStorage.removeItem(DIRTY_KEY);
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return { synced: false, error: result.error || `Server HTTP ${res.status}` };
         }
         return result;
       } catch (err) {

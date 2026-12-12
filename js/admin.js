@@ -593,9 +593,12 @@ function bindAdminEvents() {
     saveBtn.textContent = prevBtnText;
 
     if (res?.synced) {
-      showToast(existingId ? 'Updated & Live Now!' : 'Added & Live Now!');
+      showToast(existingId ? 'Updated & Live on Server! ✓' : 'Added & Live on Server! ✓');
     } else {
-      showToast(res?.error ? `Sync error: ${res.error}` : 'Saved locally! Set GITHUB_TOKEN in Vercel for live sync.');
+      alert('Server Sync Failed: ' + (res?.error || res?.message || 'Check GITHUB_TOKEN in Vercel'));
+      await StoreEngine.init(pass);
+      renderAdminProducts();
+      renderAdminCategories();
     }
   });
 
