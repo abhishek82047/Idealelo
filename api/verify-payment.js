@@ -90,62 +90,69 @@ export default async function handler(req, res) {
       ? product.downloadLinks.filter(l => l && l.url)
       : (product.downloadUrl ? [{ label: 'Download Now', url: product.downloadUrl }] : []);
 
-    // 3. Send clean, inbox-friendly transactional receipt email (with plain-text + clean HTML)
+    // 3. Send ultra-clean personal email (no marketing buttons/tables/spam triggers)
     let emailSent = false;
     const gmailUser = (process.env.GMAIL_USER || '').trim();
     const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
+    const appsScriptUrl = (process.env.GMAIL_APPS_SCRIPT_URL || '').trim();
 
-    if (gmailUser && gmailPass && buyerEmail) {
+    if (buyerEmail && (appsScriptUrl || (gmailUser && gmailPass))) {
       try {
-        const transporter = getTransporter(gmailUser, gmailPass);
-        const safeName = (buyerName || 'there').trim();
-        const storeName = (data.settings?.storeName || 'Idea Lelo Store').trim();
+        const safeName = (buyerName || 'Hi').trim();
+        const subject = `Re: ${product.title} — files attached/linked`;
 
-        const plainLinks = links.map((l, i) => `${i + 1}. ${l.label || `Download Link ${i + 1}`}: ${l.url}`).join('\n');
+        const plainLines = links.map((l, i) => `${i + 1}. ${l.label || `File ${i + 1}`} -> ${l.url}`).join('\n');
         const textBody = [
           `Hi ${safeName},`,
           ``,
-          `Thanks for purchasing "${product.title}" from ${storeName}.`,
-          `Payment ID: ${razorpay_payment_id}`,
+          `Here are the files for ${product.title} (Ref: ${razorpay_payment_id}):`,
           ``,
-          `Here are your download links:`,
-          plainLinks,
+          plainLines,
           ``,
-          `You can keep this email to access your files anytime.`,
-          `Just reply to this email if you need any help.`,
+          `Let me know if any link doesn't open.`,
           ``,
-          `Best,`,
-          `${storeName}`
+          `Thanks,`,
+          `Idea Lelo`
         ].join('\n');
 
         const linksHtml = links.map((l, i) => `
-          <div style="margin:10px 0;">
-            <a href="${l.url}" target="_blank" style="display:inline-block;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600;font-size:14px;">
-              ${l.label || `Download Link ${i + 1}`} ↗
-            </a>
-          </div>
+          <p style="margin:6px 0;">${i + 1}. <a href="${l.url}">${l.label || `Open File ${i + 1}`}</a></p>
         `).join('');
 
-        await transporter.sendMail({
-          from: `"${storeName}" <${gmailUser}>`,
-          replyTo: gmailUser,
-          to: buyerEmail,
-          subject: `Your ${product.title} download links`,
-          text: textBody,
-          html: `
-            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:540px;margin:0 auto;color:#1f2937;font-size:15px;line-height:1.6;">
-              <p>Hi ${safeName},</p>
-              <p>Thanks for getting <strong>${product.title}</strong> from ${storeName}. Your payment (ID: <strong>${razorpay_payment_id}</strong>) is confirmed.</p>
-              <p style="margin-bottom:6px;"><strong>Your Download Links (Lifetime Access):</strong></p>
-              <div style="margin:12px 0 18px;">
-                ${linksHtml}
-              </div>
-              <p style="font-size:13px;color:#4b5563;">You can keep this email to download your files anytime. Just reply to this email if you need any help.</p>
-              <p style="margin-top:18px;">Best,<br><strong>${storeName}</strong></p>
-            </div>
-          `
-        });
-        emailSent = true;
+        const htmlBody = `
+          <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222222;line-height:1.5;">
+            <p>Hi ${safeName},</p>
+            <p>Here are the links for <strong>${product.title}</strong> (Payment Ref: ${razorpay_payment_id}):</p>
+            ${linksHtml}
+            <p>Let me know if you have any trouble opening them.</p>
+            <p>Thanks,<br>Idea Lelo</p>
+          </div>
+        `;
+
+        if (appsScriptUrl) {
+          const gasRes = await fetch(appsScriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: buyerEmail,
+              subject,
+              text: textBody,
+              html: htmlBody
+            })
+          });
+          emailSent = gasRes.ok;
+        } else {
+          const transporter = getTransporter(gmailUser, gmailPass);
+          await transporter.sendMail({
+            from: gmailUser,
+            replyTo: gmailUser,
+            to: buyerEmail,
+            subject,
+            text: textBody,
+            html: htmlBody
+          });
+          emailSent = true;
+        }
       } catch (mailErr) {
         console.error('Gmail delivery failed:', mailErr.message);
       }
