@@ -136,28 +136,26 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
   const token = createAccessToken(product.id);
   const origin = siteOrigin || 'https://idealelo.vercel.app';
   const accessUrl = `${origin}/?access=${token}#product=${encodeURIComponent(product.id)}`;
-  const subject = `Hi ${safeName}, your link for ${product.title}`;
+  const subject = `${product.title} — ${safeName}`;
 
   const textBody = [
     `Hi ${safeName},`,
     ``,
-    `Here is your access link for ${product.title}:`,
-    `${accessUrl}`,
+    `As requested, here is ${product.title}.`,
+    `Open it here: ${accessUrl}`,
     ``,
-    `Reference: ${paymentId}`,
-    `You can open this link anytime to get your files.`,
+    `Feel free to reply if you need anything else.`,
     ``,
-    `Thanks,`,
-    `Abhishek (Idea Lelo)`
+    `Best,`,
+    `Abhishek`
   ].join('\n');
 
   const htmlBody = `
     <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222222;line-height:1.6;">
       <p>Hi ${safeName},</p>
-      <p>Here is your access link for <strong>${product.title}</strong>:</p>
-      <p><a href="${accessUrl}">${accessUrl}</a></p>
-      <p style="color:#555555;font-size:13px;">Reference: ${paymentId}<br>You can open this link anytime on any device to access your files.</p>
-      <p>Thanks,<br>Abhishek (Idea Lelo)</p>
+      <p>As requested, here is <strong>${product.title}</strong> — <a href="${accessUrl}">click here to open your files</a>.</p>
+      <p>Feel free to reply if you need anything else.</p>
+      <p>Best,<br>Abhishek</p>
     </div>
   `;
 
