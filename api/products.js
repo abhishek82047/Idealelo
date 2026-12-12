@@ -30,19 +30,11 @@ export default async function handler(req, res) {
     }
 
     const sanitizedProducts = (data.products || []).map(p => {
-      const price = Number(p.salePrice) || 0;
       const links = Array.isArray(p.downloadLinks) && p.downloadLinks.length > 0
         ? p.downloadLinks
         : (p.downloadUrl ? [{ label: 'Download Now', url: p.downloadUrl }] : []);
 
-      if (price <= 0) {
-        return {
-          ...p,
-          downloadLinks: links,
-          linkCount: links.length
-        };
-      }
-
+      // Strip actual download URLs from public catalog (unlocked via /api/verify-payment, /api/free-claim, or ?access= token)
       const sanitized = { ...p };
       delete sanitized.downloadUrl;
       sanitized.downloadLinks = links.map((l, i) => ({

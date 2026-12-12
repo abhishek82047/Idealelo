@@ -458,7 +458,7 @@ function buildProductCardHtml(p) {
   `;
 }
 
-function handleDeepLink() {
+async function handleDeepLink() {
   if (window.location.hash === '#all-products') {
     openAllProductsPage(false);
     return;
@@ -467,6 +467,25 @@ function handleDeepLink() {
   if (id) {
     const prod = StoreEngine.getProductById(id);
     if (prod) {
+      // Check if user arrived from email lifetime access link (?access=...)
+      const accessToken = new URLSearchParams(window.location.search).get('access');
+      if (accessToken && !StoreEngine.isUnlocked(id) && window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/unlock-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId: id, accessToken })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.unlocked && Array.isArray(data.downloadLinks)) {
+              StoreEngine.markUnlocked(id, data.downloadLinks);
+            }
+          }
+        } catch (err) {
+          console.warn('Access token unlock failed:', err);
+        }
+      }
       openProductModal(id);
     } else {
       closeProductModal();
@@ -544,20 +563,25 @@ function openProductModal(productId) {
   const paymentRef = document.getElementById('modalPaymentRef');
 
   const links = getProductDownloadLinks(p);
-  const alreadyUnlocked = isFree || StoreEngine.isUnlocked(p.id);
+  const alreadyUnlocked = StoreEngine.isUnlocked(p.id);
+  const count = p.linkCount || links.length;
+  const linkHint = count > 1 ? ` (${count} Links)` : '';
 
-  if (isFree) {
-    unlockedBanner.style.display = 'none';
-    actionWrap.innerHTML = `<div class="multi-download-grid">${buildDownloadButtonsHtml(links, p.id, true)}</div>`;
-  } else if (alreadyUnlocked) {
+  if (alreadyUnlocked) {
     unlockedBanner.style.display = 'flex';
-    paymentRef.textContent = 'Purchased & unlocked on this device.';
-    downloadList.innerHTML = buildDownloadButtonsHtml(links, p.id, false);
-    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${links.length} LINK${links.length > 1 ? 'S' : ''})</span>`;
+    paymentRef.textContent = isFree ? 'Free asset unlocked on this device.' : 'Purchased & unlocked on this device.';
+    downloadList.innerHTML = buildDownloadButtonsHtml(links, p.id, isFree);
+    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${links.length} LINK${links.length > 1 ? 'S' : ''})</span>`;
+  } else if (isFree) {
+    unlockedBanner.style.display = 'none';
+    actionWrap.innerHTML = `
+      <button type="button" class="btn-primary" id="freeClaimBtn" style="background:linear-gradient(135deg,#16a34a,#22c55e);">
+        Get Free Download${linkHint}
+      </button>
+    `;
+    document.getElementById('freeClaimBtn').addEventListener('click', () => startFreeClaim(p));
   } else {
     unlockedBanner.style.display = 'none';
-    const count = p.linkCount || links.length;
-    const linkHint = count > 1 ? ` (${count} Links)` : '';
     actionWrap.innerHTML = `
       <button type="button" class="btn-primary" id="razorpayPayBtn">
         Pay ₹${sale} via Razorpay${linkHint}
@@ -631,14 +655,60 @@ function buildDownloadButtonsHtml(links, productId, isFree) {
 }
 
 let pendingCheckoutProduct = null;
+let pendingIsFreeClaim = false;
 
-function startRazorpayCheckout(product) {
+function openBuyerDetailsModal(product, isFree) {
   pendingCheckoutProduct = product;
+  pendingIsFreeClaim = isFree;
   const savedBuyer = JSON.parse(localStorage.getItem('idealelo_buyer_info') || '{}');
   if (savedBuyer.name) document.getElementById('buyerNameInput').value = savedBuyer.name;
   if (savedBuyer.email) document.getElementById('buyerEmailInput').value = savedBuyer.email;
-  document.getElementById('confirmPayBtn').textContent = `Proceed to Pay ₹${product.salePrice} ↗`;
+  document.getElementById('confirmPayBtn').textContent = isFree
+    ? 'Unlock Free Download ↗'
+    : `Proceed to Pay ₹${product.salePrice} ↗`;
   document.getElementById('buyerCheckoutModal').classList.add('active');
+}
+
+function startFreeClaim(product) {
+  openBuyerDetailsModal(product, true);
+}
+
+async function executeFreeClaim(product, buyerName, buyerEmail) {
+  const btn = document.getElementById('freeClaimBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Unlocking...';
+  }
+
+  if (window.location.protocol.startsWith('http')) {
+    try {
+      const res = await fetch('/api/free-claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: product.id, buyerName, buyerEmail })
+      });
+      const data = await res.json();
+      if (res.ok && data.unlocked) {
+        onPaymentSuccess(product, data.paymentId, data.downloadLinks, data.emailSent ? buyerEmail : null);
+        return;
+      }
+      showToast(data.error || 'Could not unlock free download.');
+    } catch (err) {
+      showToast('Error: ' + err.message);
+    }
+  } else {
+    onPaymentSuccess(product, 'FREE_LOCAL_' + Date.now(), getProductDownloadLinks(product));
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'Get Free Download';
+  }
+}
+
+function startRazorpayCheckout(product) {
+  openBuyerDetailsModal(product, false);
 }
 
 async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
@@ -931,7 +1001,11 @@ function bindEvents() {
     if (!name || !email || !pendingCheckoutProduct) return;
     localStorage.setItem('idealelo_buyer_info', JSON.stringify({ name, email }));
     document.getElementById('buyerCheckoutModal').classList.remove('active');
-    executeRazorpayCheckout(pendingCheckoutProduct, name, email);
+    if (pendingIsFreeClaim) {
+      executeFreeClaim(pendingCheckoutProduct, name, email);
+    } else {
+      executeRazorpayCheckout(pendingCheckoutProduct, name, email);
+    }
   });
 
   // Floating 1:1 Call / Hire Bar & Booking Modal (Prefilled Gmail mailto draft)
