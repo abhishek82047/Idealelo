@@ -41,7 +41,7 @@ function initAdminThemeToggle() {
     ring.style.left = `${x}px`;
     ring.style.top = `${y}px`;
     document.body.appendChild(ring);
-    setTimeout(() => ring.remove(), 900);
+    setTimeout(() => ring.remove(), 500);
 
     if (document.startViewTransition) {
       const endRadius = Math.hypot(
@@ -60,8 +60,8 @@ function initAdminThemeToggle() {
             ]
           },
           {
-            duration: 780,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: 520,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             pseudoElement: '::view-transition-new(root)'
           }
         );
