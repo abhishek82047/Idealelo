@@ -2189,6 +2189,7 @@ footer {
    AI FAQ & PRODUCT ASSISTANT BOT
    ========================================================================== */
 .ai-bot-fab {
+  display: none !important;
   position: fixed;
   bottom: 5.7rem;
   right: 1.4rem;
@@ -2220,6 +2221,7 @@ footer {
 }
 
 .ai-bot-panel {
+  display: none !important;
   position: fixed;
   bottom: 9.2rem;
   right: 1.4rem;
