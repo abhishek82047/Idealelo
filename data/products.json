@@ -17,6 +17,29 @@
   ],
   "products": [
     {
+      "id": "50-viral-youtube-thumbnail-psd-pack-hgc8",
+      "title": "50+ Viral YouTube Thumbnail PSD Pack",
+      "category": "Business Ideas",
+      "description": "naaa",
+      "image": "assets/cover-sfx.svg",
+      "downloadUrl": "https://web.whatsapp.com/",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://web.whatsapp.com/"
+        }
+      ],
+      "mrp": 499,
+      "salePrice": 1,
+      "badgeText": "BESTSELLER",
+      "badgeColor": "#22c55e",
+      "badgeShape": "pill",
+      "features": [
+        "a"
+      ],
+      "createdAt": "2026-12-12T11:24:11.147Z"
+    },
+    {
       "id": "50-viral-youtube-thumbnail-psd-pack-78ig",
       "title": "50+ Viral YouTube Thumbnail PSD Pack",
       "category": "Business Ideas",
