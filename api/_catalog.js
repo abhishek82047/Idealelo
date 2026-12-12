@@ -141,7 +141,7 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
   const textBody = [
     `Hi ${safeName},`,
     ``,
-    `Thank you for getting "${product.title}" from Idea Lelo Store.`,
+    `Thank you for getting "${product.title}" from Idea Lelo Store (@idea.lelo).`,
     `Payment / Reference ID: ${paymentId}`,
     ``,
     `Your Download Links:`,
@@ -150,15 +150,13 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
     `Keep this email saved for lifetime access to your files.`,
     ``,
     `Best regards,`,
-    `Idea Lelo Store (@idea.lelo)`
+    `Enough Editor — Idea Lelo Store (@idea.lelo)`
   ].join('\n');
 
   const linksHtml = links.map((l, i) => `
-    <div style="margin:10px 0;">
-      <a href="${l.url}" target="_blank" style="display:inline-block;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700;font-size:14px;">
-        ${l.label || `Download File ${i + 1}`} ↗
-      </a>
-    </div>
+    <a href="${l.url}" target="_blank" style="display:inline-block;margin:6px 8px 6px 0;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700;font-size:14px;">
+      ${l.label || `Download File ${i + 1}`} ↗
+    </a>
   `).join('');
 
   const htmlBody = `
@@ -172,7 +170,7 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
         ${linksHtml}
       </div>
       <p style="margin:16px 0 0;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:12px;">
-        Sent by Idea Lelo Store (@idea.lelo) • Keep this email for lifetime access.
+        Sent by Enough Editor • Idea Lelo Store (@idea.lelo) • Keep this email for lifetime access.
       </p>
     </div>
   `;
@@ -180,7 +178,7 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
   try {
     const transporter = getTransporter(gmailUser, gmailPass);
     await transporter.sendMail({
-      from: `"Idea Lelo Store" <${gmailUser}>`,
+      from: `"Enough Editor" <${gmailUser}>`,
       replyTo: gmailUser,
       to: buyerEmail,
       subject,
