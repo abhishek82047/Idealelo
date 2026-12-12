@@ -142,8 +142,119 @@ function renderCategories() {
 
 function filterByPrice(mode) {
   activePriceFilter = mode;
-  document.getElementById('priceFilter').value = mode;
+  syncCustomDropdown('homePriceDropdown', mode);
   renderProducts();
+}
+
+function syncCustomDropdown(dropdownId, value) {
+  const el = document.getElementById(dropdownId);
+  if (!el) return;
+  el.dataset.value = value;
+  const opts = el.querySelectorAll('.cs-option');
+  let activeLabel = '';
+  opts.forEach(opt => {
+    const isMatch = opt.dataset.value === value;
+    opt.classList.toggle('active', isMatch);
+    if (isMatch) activeLabel = opt.textContent;
+  });
+  const labelEl = el.querySelector('.cs-label');
+  if (labelEl && activeLabel) labelEl.textContent = activeLabel;
+}
+
+function initCustomDropdown(dropdownId, onChange) {
+  const el = document.getElementById(dropdownId);
+  if (!el) return;
+  const trigger = el.querySelector('.custom-select-trigger');
+  trigger?.addEventListener('click', e => {
+    e.stopPropagation();
+    const wasOpen = el.classList.contains('open');
+    document.querySelectorAll('.custom-select.open').forEach(d => d.classList.remove('open'));
+    if (!wasOpen) el.classList.add('open');
+  });
+
+  el.querySelectorAll('.cs-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const val = opt.dataset.value;
+      syncCustomDropdown(dropdownId, val);
+      el.classList.remove('open');
+      onChange(val);
+    });
+  });
+}
+
+function initSearchSuggestions(inputId, suggestionsId, onPickCategoryOrQuery) {
+  const input = document.getElementById(inputId);
+  const box = document.getElementById(suggestionsId);
+  if (!input || !box) return;
+
+  const renderBox = () => {
+    const q = input.value.trim().toLowerCase();
+    const products = StoreEngine.getProducts();
+
+    if (!q) {
+      const cats = StoreEngine.getCategories().slice(0, 5);
+      box.innerHTML = `
+        <div class="suggestion-header">Popular Categories &amp; Drops</div>
+        <button type="button" class="suggestion-item" data-quick-free="1">
+          <div class="suggestion-meta"><div class="suggestion-title">Free Digital Drops (₹0)</div><div class="suggestion-sub">Instant free downloads</div></div>
+          <span class="suggestion-price free">FREE</span>
+        </button>
+        ${cats.map(c => `
+          <button type="button" class="suggestion-item" data-quick-cat="${escapeAttr(c)}">
+            <div class="suggestion-meta"><div class="suggestion-title">${escapeHtml(c)}</div><div class="suggestion-sub">Browse category</div></div>
+            <span class="suggestion-price">→</span>
+          </button>
+        `).join('')}
+      `;
+    } else {
+      const matches = products.filter(p =>
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="suggestion-header">No matching products for "${escapeHtml(input.value)}"</div>`;
+      } else {
+        box.innerHTML = `<div class="suggestion-header">Matching Assets (${matches.length})</div>` + matches.map(p => {
+          const sale = Number(p.salePrice) || 0;
+          return `
+            <button type="button" class="suggestion-item" data-prod-id="${escapeAttr(p.id)}">
+              <img src="${escapeAttr(p.image || 'assets/cover-thumbnails.svg')}" class="suggestion-thumb" alt="">
+              <div class="suggestion-meta">
+                <div class="suggestion-title">${escapeHtml(p.title)}</div>
+                <div class="suggestion-sub">${escapeHtml(p.category || 'Digital Asset')}</div>
+              </div>
+              <span class="suggestion-price ${sale <= 0 ? 'free' : ''}">${sale <= 0 ? 'FREE' : `₹${sale}`}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    box.querySelectorAll('.suggestion-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        box.classList.remove('open');
+        if (btn.dataset.prodId) {
+          openProductModal(btn.dataset.prodId);
+        } else if (btn.dataset.quickFree) {
+          onPickCategoryOrQuery({ price: 'free' });
+        } else if (btn.dataset.quickCat) {
+          onPickCategoryOrQuery({ category: btn.dataset.quickCat });
+        }
+      });
+    });
+
+    box.classList.add('open');
+  };
+
+  input.addEventListener('focus', renderBox);
+  input.addEventListener('input', renderBox);
+  document.addEventListener('click', e => {
+    if (!input.contains(e.target) && !box.contains(e.target)) {
+      box.classList.remove('open');
+    }
+  });
 }
 
 function renderProducts() {
@@ -699,23 +810,37 @@ function bindEvents() {
     document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
   });
 
-  // Mobile menu
+  // Mobile menu & close button
   const ham = document.getElementById('hamburgerBtn');
   const mob = document.getElementById('mobileMenu');
   ham.addEventListener('click', () => {
     ham.classList.toggle('open');
     mob.classList.toggle('open');
   });
+  document.getElementById('mobileCloseBtn')?.addEventListener('click', closeMobileMenu);
 
-  // Search & Price filter
-  document.getElementById('searchInput').addEventListener('input', e => {
+  // Close custom dropdowns on outside click
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-select.open').forEach(d => d.classList.remove('open'));
+  });
+
+  // Home Search, Suggestions & Custom Price Dropdown
+  document.getElementById('searchInput')?.addEventListener('input', e => {
     searchQuery = e.target.value;
     renderProducts();
   });
-
-  document.getElementById('priceFilter').addEventListener('change', e => {
-    activePriceFilter = e.target.value;
+  initCustomDropdown('homePriceDropdown', val => {
+    activePriceFilter = val;
     renderProducts();
+  });
+  initSearchSuggestions('searchInput', 'homeSearchSuggestions', opts => {
+    if (opts.price) {
+      filterByPrice(opts.price);
+    } else if (opts.category) {
+      activeCategory = opts.category;
+      renderCategories();
+      renderProducts();
+    }
   });
 
   // View All Products button (Mobile) & All-Products Page controls
@@ -728,13 +853,24 @@ function bindEvents() {
     allSearchQuery = e.target.value;
     renderAllProductsGrid();
   });
-  document.getElementById('allPriceFilter')?.addEventListener('change', e => {
-    allActivePriceFilter = e.target.value;
+  initCustomDropdown('allPriceDropdown', val => {
+    allActivePriceFilter = val;
     renderAllProductsGrid();
   });
-  document.getElementById('allSortSelect')?.addEventListener('change', e => {
-    allSortMode = e.target.value;
+  initCustomDropdown('allSortDropdown', val => {
+    allSortMode = val;
     renderAllProductsGrid();
+  });
+  initSearchSuggestions('allSearchInput', 'allSearchSuggestions', opts => {
+    if (opts.price) {
+      allActivePriceFilter = opts.price;
+      syncCustomDropdown('allPriceDropdown', opts.price);
+      renderAllProductsGrid();
+    } else if (opts.category) {
+      allActiveCategory = opts.category;
+      renderAllCategories();
+      renderAllProductsGrid();
+    }
   });
 
   // Re-evaluate mobile 5-card limit on resize

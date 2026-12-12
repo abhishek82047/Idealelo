@@ -11,7 +11,7 @@
   <!-- Fonts matching Enough Editor aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
   <script>
@@ -70,6 +70,7 @@
 
   <!-- Mobile Drawer -->
   <div class="mobile-menu" id="mobileMenu">
+    <button type="button" class="mob-close-btn" id="mobileCloseBtn" aria-label="Close Menu">✕</button>
     <a href="#catalog" onclick="closeMobileMenu()">All Products</a>
     <a href="#catalog" onclick="filterByPrice('free'); closeMobileMenu()">Free Drops</a>
     <a href="#how-it-works" onclick="closeMobileMenu()">How It Works</a>
@@ -140,18 +141,25 @@
       </div>
 
       <div class="search-filter-wrap">
-        <div class="search-box">
+        <div class="search-box" id="homeSearchBox">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="searchInput" placeholder="Search assets, packs...">
+          <input type="text" id="searchInput" placeholder="Search assets, packs..." autocomplete="off">
+          <div class="search-suggestions" id="homeSearchSuggestions"></div>
         </div>
-        <select id="priceFilter" class="price-filter-select" aria-label="Filter by price">
-          <option value="all">All Prices</option>
-          <option value="free">Free (₹0)</option>
-          <option value="paid">Paid Assets</option>
-        </select>
+        <div class="custom-select" id="homePriceDropdown" data-value="all">
+          <button type="button" class="custom-select-trigger">
+            <span class="cs-label">All Prices</span>
+            <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="custom-select-menu">
+            <button type="button" class="cs-option active" data-value="all">All Prices</button>
+            <button type="button" class="cs-option" data-value="free">Free (₹0)</button>
+            <button type="button" class="cs-option" data-value="paid">Paid Assets</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -206,25 +214,38 @@
       <div class="category-pills" id="allCategoryPills"></div>
 
       <div class="search-filter-wrap">
-        <div class="search-box">
+        <div class="search-box" id="allSearchBox">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="allSearchInput" placeholder="Search all products...">
+          <input type="text" id="allSearchInput" placeholder="Search all products..." autocomplete="off">
+          <div class="search-suggestions" id="allSearchSuggestions"></div>
         </div>
-        <select id="allPriceFilter" class="price-filter-select" aria-label="Filter by price">
-          <option value="all">All Prices</option>
-          <option value="free">Free (₹0)</option>
-          <option value="paid">Paid Assets</option>
-        </select>
-        <select id="allSortSelect" class="sort-select" aria-label="Sort products">
-          <option value="newest">Sort: Newest</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="discount">Highest Discount %</option>
-          <option value="name">Name: A → Z</option>
-        </select>
+        <div class="custom-select" id="allPriceDropdown" data-value="all">
+          <button type="button" class="custom-select-trigger">
+            <span class="cs-label">All Prices</span>
+            <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="custom-select-menu">
+            <button type="button" class="cs-option active" data-value="all">All Prices</button>
+            <button type="button" class="cs-option" data-value="free">Free (₹0)</button>
+            <button type="button" class="cs-option" data-value="paid">Paid Assets</button>
+          </div>
+        </div>
+        <div class="custom-select" id="allSortDropdown" data-value="newest">
+          <button type="button" class="custom-select-trigger">
+            <span class="cs-label">Sort: Newest</span>
+            <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="custom-select-menu">
+            <button type="button" class="cs-option active" data-value="newest">Sort: Newest</button>
+            <button type="button" class="cs-option" data-value="price-asc">Price: Low to High</button>
+            <button type="button" class="cs-option" data-value="price-desc">Price: High to Low</button>
+            <button type="button" class="cs-option" data-value="discount">Highest Discount %</button>
+            <button type="button" class="cs-option" data-value="name">Name: A → Z</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -290,7 +311,7 @@
       <img src="assets/logo.jpg" alt="Idea Lelo Logo" class="brand-logo-img">
       <span id="footerLogo" style="color:inherit;text-shadow:none;">IDEA LELO<span>.STORE</span></span>
     </a>
-    <p class="footer-copy">© 2026 Idea Lelo Store • Built for Creators &amp; Hosted on GitHub Pages</p>
+    <p class="footer-copy">© 2026 Idea Lelo Store • Hatke Business &amp; Marketing Ideas (@idea.lelo)</p>
     <div style="display:flex;gap:0.75rem;align-items:center;">
       <a href="https://www.instagram.com/idea.lelo/" target="_blank" rel="noopener" class="btn-outline btn-sm">Instagram @idea.lelo ↗</a>
       <a href="#" id="supportLink" target="_blank" rel="noopener" class="btn-outline btn-sm" style="display:none;">WhatsApp Support</a>
