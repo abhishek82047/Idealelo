@@ -24,7 +24,7 @@
       "image": "assets/cover-thumbnails.svg",
       "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_THUMBNAIL_PACK",
       "mrp": 499,
-      "salePrice": 49,
+      "salePrice": 1,
       "badgeText": "BESTSELLER",
       "badgeColor": "#f97316",
       "badgeShape": "ribbon",
@@ -34,7 +34,13 @@
         "Smart Objects",
         "Instant Download"
       ],
-      "createdAt": "2026-12-01T10:00:00Z"
+      "createdAt": "2026-12-01T10:00:00Z",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://drive.google.com/uc?export=download&id=EXAMPLE_THUMBNAIL_PACK"
+        }
+      ]
     },
     {
       "id": "obsidian-saas-ui-kit",
