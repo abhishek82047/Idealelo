@@ -48,11 +48,15 @@
       "category": "Business Ideas",
       "description": "adfas",
       "image": "assets/cover-logos.svg",
-      "downloadUrl": "https://idealelo.vercel.app/admin31",
+      "downloadUrl": "https://web.whatsapp.com/",
       "downloadLinks": [
         {
           "label": "Download Now",
-          "url": "https://idealelo.vercel.app/admin31"
+          "url": "https://web.whatsapp.com/"
+        },
+        {
+          "label": "Download Link 2",
+          "url": "https://web.whatsapp.com/"
         }
       ],
       "mrp": 100,
