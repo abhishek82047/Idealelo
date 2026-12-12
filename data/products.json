@@ -17,6 +17,29 @@
   ],
   "products": [
     {
+      "id": "testinh-kidp",
+      "title": "testinh",
+      "category": "Business Ideas",
+      "description": "df",
+      "image": "assets/cover-reels.svg",
+      "downloadUrl": "https://script.google.com",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://script.google.com"
+        }
+      ],
+      "mrp": 499,
+      "salePrice": 1,
+      "badgeText": "BESTSELLER",
+      "badgeColor": "#22d3ee",
+      "badgeShape": "sharp",
+      "features": [
+        "YSFG"
+      ],
+      "createdAt": "2026-12-12T11:29:03.650Z"
+    },
+    {
       "id": "50-viral-youtube-thumbnail-psd-pack-hgc8",
       "title": "50+ Viral YouTube Thumbnail PSD Pack",
       "category": "Business Ideas",
