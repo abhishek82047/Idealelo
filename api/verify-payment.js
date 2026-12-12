@@ -98,34 +98,47 @@ export default async function handler(req, res) {
 
     if (buyerEmail && (appsScriptUrl || (gmailUser && gmailPass))) {
       try {
-        const safeName = (buyerName || 'Hi').trim();
-        const subject = `Re: ${product.title} — files attached/linked`;
+        const safeName = (buyerName || 'Creator').trim();
+        const storeName = (data.settings?.storeName || 'Idea Lelo Store').trim();
+        const subject = `Your ${product.title} Download Links — ${storeName}`;
 
-        const plainLines = links.map((l, i) => `${i + 1}. ${l.label || `File ${i + 1}`} -> ${l.url}`).join('\n');
+        const plainLines = links.map((l, i) => `${i + 1}. ${l.label || `Download File ${i + 1}`}: ${l.url}`).join('\n');
         const textBody = [
           `Hi ${safeName},`,
           ``,
-          `Here are the files for ${product.title} (Ref: ${razorpay_payment_id}):`,
+          `Thank you for purchasing "${product.title}" from ${storeName}!`,
+          `Payment ID: ${razorpay_payment_id}`,
           ``,
+          `Your Download Links:`,
           plainLines,
           ``,
-          `Let me know if any link doesn't open.`,
+          `Keep this email to access your files anytime. Reply to this email if you need any help.`,
           ``,
-          `Thanks,`,
-          `Idea Lelo`
+          `Best regards,`,
+          `${storeName}`
         ].join('\n');
 
         const linksHtml = links.map((l, i) => `
-          <p style="margin:6px 0;">${i + 1}. <a href="${l.url}">${l.label || `Open File ${i + 1}`}</a></p>
+          <div style="margin:10px 0;">
+            <a href="${l.url}" target="_blank" style="display:inline-block;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700;font-size:14px;">
+              ${l.label || `Download File ${i + 1}`} ↗
+            </a>
+          </div>
         `).join('');
 
         const htmlBody = `
-          <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222222;line-height:1.5;">
-            <p>Hi ${safeName},</p>
-            <p>Here are the links for <strong>${product.title}</strong> (Payment Ref: ${razorpay_payment_id}):</p>
-            ${linksHtml}
-            <p>Let me know if you have any trouble opening them.</p>
-            <p>Thanks,<br>Idea Lelo</p>
+          <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;background:#ffffff;color:#111827;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
+            <h2 style="margin:0 0 8px;font-size:20px;color:#7c3aed;">${storeName}</h2>
+            <p style="margin:0 0 14px;font-size:15px;color:#1f2937;">Hi <strong>${safeName}</strong>,</p>
+            <p style="margin:0 0 16px;font-size:14px;color:#4b5563;line-height:1.6;">
+              Your payment for <strong>${product.title}</strong> is confirmed (Payment ID: <strong>${razorpay_payment_id}</strong>). Click the buttons below to download your files anytime:
+            </p>
+            <div style="margin:16px 0;padding:14px 16px;background:#f9f7ff;border:1px solid #e9d5ff;border-radius:10px;">
+              ${linksHtml}
+            </div>
+            <p style="margin:16px 0 0;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:12px;">
+              Keep this email for future downloads. Just reply to this email if you need any help!
+            </p>
           </div>
         `;
 
