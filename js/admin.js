@@ -10,8 +10,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   initAdminThemeToggle();
   const savedPass = sessionStorage.getItem(ADMIN_SESSION_KEY);
   if (savedPass) {
-    await StoreEngine.init(savedPass);
-    showAdminWorkspace();
+    const data = await StoreEngine.init(savedPass);
+    const isHttp = window.location.protocol.startsWith('http');
+    // Verify saved session passcode is actually valid on server
+    if (!isHttp || (data?.settings && Object.prototype.hasOwnProperty.call(data.settings, 'adminPasscode'))) {
+      showAdminWorkspace();
+    } else {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      document.getElementById('loginGate').style.display = 'block';
+      document.getElementById('adminWorkspace').style.display = 'none';
+    }
   } else {
     await StoreEngine.init();
     document.getElementById('loginGate').style.display = 'block';

@@ -8,11 +8,11 @@ export default async function handler(req, res) {
   try {
     const currentData = await loadCatalog();
 
-    const expectedPass = process.env.ADMIN_PASSCODE || currentData.settings?.adminPasscode || 'admin123';
-    const providedPass = req.headers['x-admin-passcode'] || '';
+    const expectedPass = String(process.env.ADMIN_PASSCODE || currentData.settings?.adminPasscode || 'admin123').trim();
+    const providedPass = String(req.headers['x-admin-passcode'] || '').trim();
 
     if (!providedPass || providedPass !== expectedPass) {
-      return res.status(403).json({ error: 'Unauthorized admin request' });
+      return res.status(403).json({ error: 'Unauthorized admin request. Please click Lock and log in again.' });
     }
 
     const newData = req.body;
