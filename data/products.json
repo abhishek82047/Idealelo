@@ -17,6 +17,32 @@
   ],
   "products": [
     {
+      "id": "testinh-mlt6",
+      "title": "testinh",
+      "category": "Business Ideas",
+      "description": "asd",
+      "image": "assets/cover-shopify.svg",
+      "downloadUrl": "https://idealelo.vercel.app/admin31",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://idealelo.vercel.app/admin31"
+        }
+      ],
+      "mrp": 499,
+      "salePrice": 1,
+      "badgeText": "BESTSELLER",
+      "badgeColor": "#fde047",
+      "badgeShape": "ticket",
+      "features": [
+        "50+ PSD Files",
+        "4K Resolution",
+        "Smart Objects",
+        "Instant Download"
+      ],
+      "createdAt": "2026-12-12T10:34:17.765Z"
+    },
+    {
       "id": "50-viral-youtube-thumbnail-psd-pack-2mps",
       "title": "50+ Viral YouTube Thumbnail PSD Pack",
       "category": "Business Ideas",
