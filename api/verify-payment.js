@@ -98,70 +98,50 @@ export default async function handler(req, res) {
     if (gmailUser && gmailPass && buyerEmail) {
       try {
         const transporter = getTransporter(gmailUser, gmailPass);
-        const safeName = (buyerName || 'Customer').trim();
+        const safeName = (buyerName || 'there').trim();
         const storeName = (data.settings?.storeName || 'Idea Lelo Store').trim();
-        const shortRef = razorpay_payment_id.slice(-6).toUpperCase();
 
-        const plainLinks = links.map((l, i) => `${i + 1}. ${l.label || 'Download'}: ${l.url}`).join('\n');
+        const plainLinks = links.map((l, i) => `${i + 1}. ${l.label || `Download Link ${i + 1}`}: ${l.url}`).join('\n');
         const textBody = [
           `Hi ${safeName},`,
           ``,
-          `Thank you for your purchase from ${storeName}!`,
-          `Your payment (ID: ${razorpay_payment_id}) for "${product.title}" has been confirmed.`,
+          `Thanks for purchasing "${product.title}" from ${storeName}.`,
+          `Payment ID: ${razorpay_payment_id}`,
           ``,
-          `Your Lifetime Download Links:`,
+          `Here are your download links:`,
           plainLinks,
           ``,
           `You can keep this email to access your files anytime.`,
+          `Just reply to this email if you need any help.`,
           ``,
-          `Regards,`,
-          `${storeName}`,
-          `${gmailUser}`
+          `Best,`,
+          `${storeName}`
         ].join('\n');
 
         const linksHtml = links.map((l, i) => `
-          <tr>
-            <td style="padding:8px 0;">
-              <a href="${l.url}" target="_blank" style="display:inline-block;background-color:#6d28d9;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;font-size:14px;">
-                ${l.label || `Download File ${i + 1}`}
-              </a>
-              <div style="font-size:12px;color:#6b7280;margin-top:4px;word-break:break-all;">${l.url}</div>
-            </td>
-          </tr>
+          <div style="margin:10px 0;">
+            <a href="${l.url}" target="_blank" style="display:inline-block;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600;font-size:14px;">
+              ${l.label || `Download Link ${i + 1}`} ↗
+            </a>
+          </div>
         `).join('');
 
         await transporter.sendMail({
           from: `"${storeName}" <${gmailUser}>`,
           replyTo: gmailUser,
           to: buyerEmail,
-          subject: `Order Confirmed: ${product.title} (Receipt #${shortRef})`,
+          subject: `Your ${product.title} download links`,
           text: textBody,
           html: `
-            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;background:#ffffff;color:#111827;padding:24px;border:1px solid #e5e7eb;border-radius:10px;">
-              <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Payment Receipt &amp; Download Access</h2>
-              <p style="margin:0 0 16px;font-size:14px;color:#4b5563;line-height:1.6;">
-                Hi ${safeName}, thank you for your purchase on <strong>${storeName}</strong>. Your order is confirmed and your files are ready below.
-              </p>
-
-              <table style="width:100%;border-collapse:collapse;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:18px;">
-                <tr>
-                  <td style="padding:10px 14px;font-size:13px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Product</td>
-                  <td style="padding:10px 14px;font-size:13px;font-weight:600;color:#111827;border-bottom:1px solid #e5e7eb;">${product.title}</td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 14px;font-size:13px;color:#6b7280;">Payment ID</td>
-                  <td style="padding:10px 14px;font-size:13px;font-weight:600;color:#111827;">${razorpay_payment_id}</td>
-                </tr>
-              </table>
-
-              <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#111827;">Your Lifetime Download Links:</p>
-              <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:540px;margin:0 auto;color:#1f2937;font-size:15px;line-height:1.6;">
+              <p>Hi ${safeName},</p>
+              <p>Thanks for getting <strong>${product.title}</strong> from ${storeName}. Your payment (ID: <strong>${razorpay_payment_id}</strong>) is confirmed.</p>
+              <p style="margin-bottom:6px;"><strong>Your Download Links (Lifetime Access):</strong></p>
+              <div style="margin:12px 0 18px;">
                 ${linksHtml}
-              </table>
-
-              <p style="margin:0;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:12px;">
-                You received this transactional email because you completed a purchase on ${storeName}. Keep this email for future downloads.
-              </p>
+              </div>
+              <p style="font-size:13px;color:#4b5563;">You can keep this email to download your files anytime. Just reply to this email if you need any help.</p>
+              <p style="margin-top:18px;">Best,<br><strong>${storeName}</strong></p>
             </div>
           `
         });
