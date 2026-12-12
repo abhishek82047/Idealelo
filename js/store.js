@@ -5,32 +5,35 @@
  */
 
 const STORAGE_KEY = 'idealelo_store_data_v1';
+const DIRTY_KEY = 'idealelo_dirty_edits_v1';
 const UNLOCKED_KEY = 'idealelo_unlocked_products_v1';
 const GITHUB_CFG_KEY = 'idealelo_github_cfg_v1';
 
 const StoreEngine = {
   data: null,
 
-  async init() {
-    // 1. Check if admin has local edits cached in localStorage
+  async init(adminPasscode = '') {
+    // 1. Only use localStorage cache if admin has unpublished local edits
+    const isDirty = localStorage.getItem(DIRTY_KEY) === '1';
     const localRaw = localStorage.getItem(STORAGE_KEY);
-    if (localRaw) {
+    if (isDirty && localRaw) {
       try {
         this.data = JSON.parse(localRaw);
         return this.data;
       } catch (e) {
-        console.warn('Corrupt local cache, falling back to products.json');
+        console.warn('Corrupt local cache, falling back to server');
       }
     }
 
-    // 2. Otherwise fetch from Vercel /api/products (sanitized), or fallback to data/products.json locally
+    // 2. Otherwise always fetch fresh data from Vercel /api/products or local data/products.json
+    const headers = adminPasscode ? { 'x-admin-passcode': adminPasscode } : {};
     const endpoints = window.location.protocol.startsWith('http')
       ? ['/api/products?v=' + Date.now(), 'data/products.json?v=' + Date.now()]
       : ['data/products.json?v=' + Date.now()];
 
     for (const url of endpoints) {
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { headers, cache: 'no-store' });
         if (res.ok) {
           this.data = await res.json();
           return this.data;
@@ -54,15 +57,19 @@ const StoreEngine = {
     return this.data;
   },
 
-  async resetToRepoJson() {
+  async resetToRepoJson(adminPasscode = '') {
     localStorage.removeItem(STORAGE_KEY);
-    const res = await fetch('data/products.json?v=' + Date.now());
-    this.data = await res.json();
-    return this.data;
+    localStorage.removeItem(DIRTY_KEY);
+    return await this.init(adminPasscode);
   },
 
   saveLocal() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+    localStorage.setItem(DIRTY_KEY, '1');
+  },
+
+  hasUnpublishedEdits() {
+    return localStorage.getItem(DIRTY_KEY) === '1';
   },
 
   getSettings() {
@@ -257,6 +264,7 @@ const StoreEngine = {
       const errBody = await putRes.json().catch(() => ({}));
       throw new Error(errBody.message || `GitHub API error (${putRes.status})`);
     }
+    localStorage.removeItem(DIRTY_KEY);
     return await putRes.json();
   }
 };

@@ -397,6 +397,10 @@ async function startRazorpayCheckout(product) {
 
       if (orderRes.ok) {
         const orderData = await orderRes.json();
+        const expectedLocalPaise = Math.round((Number(product.salePrice) || 0) * 100);
+        if (orderData.amount !== expectedLocalPaise) {
+          showToast(`Note: Live server price is ₹${orderData.amount / 100}. Publish Admin changes to GitHub to update live Razorpay price!`);
+        }
         if (typeof Razorpay === 'undefined') {
           showToast('Razorpay SDK failed to load. Check internet connection.');
           resetPayBtn(product);

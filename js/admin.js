@@ -4,10 +4,19 @@
  * and GitHub Pages 1-Click Publish / JSON Export.
  */
 
+const ADMIN_SESSION_KEY = 'idealelo_admin_pass_v1';
+
 document.addEventListener('DOMContentLoaded', async () => {
   initAdminThemeToggle();
-  await StoreEngine.init();
-  showAdminWorkspace();
+  const savedPass = sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if (savedPass) {
+    await StoreEngine.init(savedPass);
+    showAdminWorkspace();
+  } else {
+    await StoreEngine.init();
+    document.getElementById('loginGate').style.display = 'block';
+    document.getElementById('adminWorkspace').style.display = 'none';
+  }
   bindAdminEvents();
 });
 
@@ -68,7 +77,10 @@ function initAdminThemeToggle() {
 }
 
 function showAdminWorkspace() {
+  document.getElementById('loginGate').style.display = 'none';
   document.getElementById('adminWorkspace').style.display = 'block';
+  const logoutBtn = document.getElementById('adminLogoutBtn');
+  if (logoutBtn) logoutBtn.style.display = 'inline-flex';
   populateCategorySelect();
   renderAdminProducts();
   renderAdminCategories();
@@ -336,6 +348,49 @@ function populateGithubForm() {
 }
 
 function bindAdminEvents() {
+  // Password Gate
+  document.getElementById('loginForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const entered = document.getElementById('loginPasscode').value.trim();
+    if (!entered) return;
+
+    // On Vercel (/api/products), verify passcode via header; locally check settings.adminPasscode
+    if (window.location.protocol.startsWith('http')) {
+      try {
+        const res = await fetch('/api/products?v=' + Date.now(), {
+          headers: { 'x-admin-passcode': entered },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const data = await res.json();
+          // If server returned adminPasscode (meaning admin auth succeeded) or matches local setting
+          if (data.settings && Object.prototype.hasOwnProperty.call(data.settings, 'adminPasscode')) {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, entered);
+            await StoreEngine.init(entered);
+            showAdminWorkspace();
+            return;
+          }
+        }
+      } catch (err) {
+        // fallback to local check below
+      }
+    }
+
+    const expected = StoreEngine.getSettings().adminPasscode || 'admin123';
+    if (entered === expected) {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, entered);
+      await StoreEngine.init(entered);
+      showAdminWorkspace();
+    } else {
+      showToast('Incorrect password!');
+    }
+  });
+
+  document.getElementById('adminLogoutBtn')?.addEventListener('click', () => {
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    window.location.reload();
+  });
+
   // Tabs
   document.querySelectorAll('.admin-tab').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -469,10 +524,10 @@ function bindAdminEvents() {
 
   // Reset Local Cache
   document.getElementById('resetCacheBtn').addEventListener('click', async () => {
-    if (!confirm('Discard local browser edits and reload from data/products.json?')) return;
-    await StoreEngine.resetToRepoJson();
+    if (!confirm('Discard local browser edits and reload from server?')) return;
+    await StoreEngine.resetToRepoJson(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
     showAdminWorkspace();
-    showToast('Reset to repository data/products.json!');
+    showToast('Reset to live server data!');
   });
 }
 

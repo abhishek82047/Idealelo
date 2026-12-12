@@ -11,7 +11,26 @@ export default function handler(req, res) {
     const raw = fs.readFileSync(filePath, 'utf-8');
     const data = JSON.parse(raw);
 
-    // Strip actual download URLs from paid products so they are NEVER exposed in browser
+    const expectedPass = process.env.ADMIN_PASSCODE || data.settings?.adminPasscode || 'admin123';
+    const providedPass = req.headers['x-admin-passcode'] || '';
+    const isAdmin = providedPass && providedPass === expectedPass;
+
+    const settings = { ...(data.settings || {}) };
+    if (process.env.RAZORPAY_KEY_ID) {
+      settings.razorpayKeyId = process.env.RAZORPAY_KEY_ID;
+    }
+
+    // If authenticated admin requests catalog, return full data including downloadLinks
+    if (isAdmin) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({
+        settings,
+        categories: data.categories || [],
+        products: data.products || []
+      });
+    }
+
+    // Public storefront: strip actual download URLs from paid products
     const sanitizedProducts = (data.products || []).map(p => {
       const price = Number(p.salePrice) || 0;
       const links = Array.isArray(p.downloadLinks) && p.downloadLinks.length > 0
@@ -19,7 +38,6 @@ export default function handler(req, res) {
         : (p.downloadUrl ? [{ label: 'Download Now', url: p.downloadUrl }] : []);
 
       if (price <= 0) {
-        // Free product: safe to return links
         return {
           ...p,
           downloadLinks: links,
@@ -27,7 +45,6 @@ export default function handler(req, res) {
         };
       }
 
-      // Paid product: hide URLs, only expose count & labels
       const sanitized = { ...p };
       delete sanitized.downloadUrl;
       sanitized.downloadLinks = links.map((l, i) => ({
@@ -37,11 +54,6 @@ export default function handler(req, res) {
       return sanitized;
     });
 
-    const settings = { ...(data.settings || {}) };
-    // Prefer Vercel Environment Variable for Razorpay Key ID
-    if (process.env.RAZORPAY_KEY_ID) {
-      settings.razorpayKeyId = process.env.RAZORPAY_KEY_ID;
-    }
     delete settings.adminPasscode;
 
     res.setHeader('Cache-Control', 'no-store');

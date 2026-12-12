@@ -49,12 +49,26 @@
           </svg>
         </span>
       </button></li>
+      <li><button type="button" class="btn-outline btn-sm" id="adminLogoutBtn" style="display:none;">Lock</button></li>
       <li><a href="index.html" class="nav-cta nav-cta-outline">← View Storefront</a></li>
     </ul>
   </nav>
 
+  <!-- Admin Passcode Gate -->
+  <main class="admin-shell" id="loginGate" style="max-width:460px;padding-top:9rem;">
+    <div class="panel-card" style="text-align:center;">
+      <div class="section-label" style="justify-content:center;">ADMIN ACCESS</div>
+      <h1 class="section-title" style="font-size:2.8rem;margin-bottom:0.6rem;">ENTER <em>PASSWORD</em></h1>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;">Enter your admin password to manage products, pricing, and links.</p>
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:1rem;">
+        <input type="password" id="loginPasscode" class="form-control" placeholder="Enter admin password" required autocomplete="current-password">
+        <button type="submit" class="btn-primary" style="width:100%;">Unlock Admin Panel</button>
+      </form>
+    </div>
+  </main>
+
   <!-- Admin Workspace -->
-  <main class="admin-shell" id="adminWorkspace">
+  <main class="admin-shell" id="adminWorkspace" style="display:none;">
     <div class="admin-header">
       <div>
         <div class="section-label">STORE MANAGEMENT</div>
