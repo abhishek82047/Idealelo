@@ -77,7 +77,7 @@
       </div>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
         <a href="index.html" target="_blank" class="btn-outline btn-sm">Open Storefront ↗</a>
-        <button type="button" class="btn-primary btn-sm" onclick="switchTab('publish')">Publish to GitHub</button>
+        <button type="button" class="btn-primary btn-sm" onclick="switchTab('gmail')">Gmail &amp; 1:1 Setup</button>
       </div>
     </div>
 
@@ -86,7 +86,7 @@
       <button type="button" class="admin-tab active" data-tab="products">Products &amp; Badges</button>
       <button type="button" class="admin-tab" data-tab="categories">Categories</button>
       <button type="button" class="admin-tab" data-tab="settings">Razorpay &amp; Settings</button>
-      <button type="button" class="admin-tab" data-tab="publish">GitHub Pages Sync</button>
+      <button type="button" class="admin-tab" data-tab="gmail">Gmail &amp; 1:1 Call Setup</button>
     </div>
 
     <!-- TAB 1: PRODUCTS -->
@@ -285,45 +285,51 @@
       </div>
     </section>
 
-    <!-- TAB 4: GITHUB PAGES SYNC -->
-    <section id="tab-publish" class="tab-pane" style="display:none;">
+    <!-- TAB 4: GMAIL & 1:1 CALL SETUP GUIDE -->
+    <section id="tab-gmail" class="tab-pane" style="display:none;">
       <div class="admin-grid-2">
         <div class="panel-card">
-          <h3>Option A: 1-Click Publish to GitHub Repo</h3>
+          <h3>1:1 Call &amp; Store Gmail Address</h3>
           <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.2rem;line-height:1.6;">
-            Because GitHub Pages hosts static files, your edits are currently saved in your browser. Click Publish below to commit <code style="color:var(--gold);">data/products.json</code> directly to your GitHub repository so all visitors see the updates!
+            Set the Gmail address where you want to receive <strong>1:1 Call / Hire requests</strong> (and use as the sender for automatic buyer download emails).
           </p>
-          <form id="githubPublishForm" class="form-grid">
-            <div class="form-group">
-              <label for="ghOwner">GitHub Username</label>
-              <input type="text" id="ghOwner" class="form-control" placeholder="e.g. abhishekrajput" required>
-            </div>
-            <div class="form-group">
-              <label for="ghRepo">Repository Name</label>
-              <input type="text" id="ghRepo" class="form-control" placeholder="e.g. idea-lelo-store" required>
-            </div>
-            <div class="form-group">
-              <label for="ghBranch">Branch</label>
-              <input type="text" id="ghBranch" class="form-control" value="main" required>
-            </div>
-            <div class="form-group">
-              <label for="ghToken">GitHub Personal Access Token</label>
-              <input type="password" id="ghToken" class="form-control" placeholder="github_pat_..." required>
+          <form id="gmailSettingsForm" class="form-grid">
+            <div class="form-group full">
+              <label for="cfgContactEmail">Your Gmail Address *</label>
+              <input type="email" id="cfgContactEmail" class="form-control" placeholder="e.g. yourname@gmail.com" required>
             </div>
             <div class="form-group full">
-              <button type="submit" class="btn-primary" id="ghPublishBtn">Publish Live to GitHub</button>
+              <button type="submit" class="btn-primary">Save Gmail Address</button>
             </div>
           </form>
+
+          <div style="margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid var(--glass-b);display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-sm" id="exportJsonBtn">Download products.json Backup</button>
+            <button type="button" class="btn-outline btn-sm btn-danger" id="resetCacheBtn">Reset Local Edits</button>
+          </div>
         </div>
 
         <div class="panel-card">
-          <h3>Option B: Manual JSON Export / Reset</h3>
-          <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.2rem;line-height:1.6;">
-            Prefer uploading manually? Download <code style="color:var(--gold);">products.json</code> and replace <code style="color:var(--gold);">data/products.json</code> in your GitHub repository.
+          <h3>Step-by-Step: Auto Email Delivery Setup</h3>
+          <p style="color:var(--muted);font-size:0.84rem;margin-bottom:1rem;line-height:1.6;">
+            Follow these 3 steps so every buyer automatically receives their <strong>lifetime download links</strong> on Gmail after Razorpay payment:
           </p>
-          <div style="display:flex;flex-direction:column;gap:0.85rem;">
-            <button type="button" class="btn-primary" id="exportJsonBtn">Download products.json</button>
-            <button type="button" class="btn-outline btn-danger" id="resetCacheBtn">Reset Local Edits to Repo File</button>
+          <div style="display:flex;flex-direction:column;gap:0.9rem;font-size:0.86rem;">
+            <div style="background:var(--bg);border:1px solid var(--glass-b);padding:0.9rem;border-radius:10px;">
+              <strong style="color:var(--lemon);">Step 1: Enable 2-Step Verification</strong>
+              <p style="color:var(--muted);margin:0.3rem 0 0.5rem;">Open your Google Account Security page and turn ON 2-Step Verification.</p>
+              <a href="https://myaccount.google.com/security" target="_blank" rel="noopener" class="btn-outline btn-sm">Open Google Security ↗</a>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--glass-b);padding:0.9rem;border-radius:10px;">
+              <strong style="color:var(--lemon);">Step 2: Create 16-Digit App Password</strong>
+              <p style="color:var(--muted);margin:0.3rem 0 0.5rem;">Open Google App Passwords, name it <em>Idea Lelo Store</em>, and copy the 16-character password.</p>
+              <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" class="btn-outline btn-sm">Create App Password ↗</a>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--glass-b);padding:0.9rem;border-radius:10px;">
+              <strong style="color:var(--lemon);">Step 3: Add Keys in Vercel Dashboard</strong>
+              <p style="color:var(--muted);margin:0.3rem 0 0.5rem;">Go to Vercel → Project → Settings → Environment Variables, add <code style="color:var(--text);">GMAIL_USER</code> and <code style="color:var(--text);">GMAIL_APP_PASSWORD</code>, then Redeploy.</p>
+              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener" class="btn-outline btn-sm">Open Vercel Dashboard ↗</a>
+            </div>
           </div>
         </div>
       </div>

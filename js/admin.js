@@ -337,14 +337,12 @@ function populateSettingsForm() {
   document.getElementById('cfgRazorpayKey').value = s.razorpayKeyId || '';
   document.getElementById('cfgWhatsapp').value = s.supportWhatsapp || '';
   document.getElementById('cfgPasscode').value = s.adminPasscode || 'admin123';
+  const emailEl = document.getElementById('cfgContactEmail');
+  if (emailEl) emailEl.value = s.contactEmail || '';
 }
 
 function populateGithubForm() {
-  const cfg = StoreEngine.getGithubConfig();
-  if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
-  if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
-  if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
-  if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+  // Legacy no-op kept for init compatibility
 }
 
 function bindAdminEvents() {
@@ -491,29 +489,12 @@ function bindAdminEvents() {
     showToast('Settings saved! Publish to GitHub to make live.');
   });
 
-  // GitHub Publish
-  document.getElementById('githubPublishForm').addEventListener('submit', async e => {
+  // Gmail Settings save
+  document.getElementById('gmailSettingsForm')?.addEventListener('submit', e => {
     e.preventDefault();
-    const btn = document.getElementById('ghPublishBtn');
-    const cfg = {
-      owner: document.getElementById('ghOwner').value.trim(),
-      repo: document.getElementById('ghRepo').value.trim(),
-      branch: document.getElementById('ghBranch').value.trim() || 'main',
-      token: document.getElementById('ghToken').value.trim()
-    };
-    StoreEngine.saveGithubConfig(cfg);
-
-    btn.disabled = true;
-    btn.textContent = 'Publishing to GitHub...';
-    try {
-      await StoreEngine.publishToGithub(cfg);
-      showToast('Published to GitHub! GitHub Pages will update in ~30s.');
-    } catch (err) {
-      showToast('Publish failed: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Publish Live to GitHub';
-    }
+    const email = document.getElementById('cfgContactEmail').value.trim();
+    StoreEngine.updateSettings({ contactEmail: email });
+    showToast('Gmail address saved! Also set GMAIL_USER & GMAIL_APP_PASSWORD in Vercel.');
   });
 
   // Export JSON

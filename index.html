@@ -318,6 +318,74 @@
     </div>
   </footer>
 
+  <!-- Buyer Details Modal (Before Razorpay Payment for Lifetime Email Delivery) -->
+  <div class="modal-overlay" id="buyerCheckoutModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:460px;padding:1.8rem;">
+      <button class="modal-close" id="buyerModalClose" aria-label="Close">✕</button>
+      <div class="section-label">LIFETIME EMAIL DELIVERY</div>
+      <h2 class="modal-title" style="font-size:2rem;margin-bottom:0.4rem;">ENTER YOUR <em>DETAILS</em></h2>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.25rem;">
+        Your download links will be unlocked on screen AND sent to your email for lifetime access!
+      </p>
+      <form id="buyerCheckoutForm" style="display:flex;flex-direction:column;gap:0.95rem;">
+        <div class="form-group">
+          <label for="buyerNameInput">Your Full Name *</label>
+          <input type="text" id="buyerNameInput" class="form-control" placeholder="e.g. Rahul Sharma" required>
+        </div>
+        <div class="form-group">
+          <label for="buyerEmailInput">Email Address (for Download Links) *</label>
+          <input type="email" id="buyerEmailInput" class="form-control" placeholder="e.g. rahul@gmail.com" required>
+        </div>
+        <button type="submit" class="btn-primary" id="confirmPayBtn" style="width:100%;margin-top:0.3rem;">
+          Proceed to Pay
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1:1 Call / Hire Project Booking Modal -->
+  <div class="modal-overlay" id="hireCallModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:480px;padding:1.8rem;">
+      <button class="modal-close" id="hireModalClose" aria-label="Close">✕</button>
+      <div class="section-label">1:1 STRATEGY &amp; PROJECTS</div>
+      <h2 class="modal-title" style="font-size:2rem;margin-bottom:0.4rem;">BOOK 1:1 CALL / <em>HIRE ME</em></h2>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.25rem;">
+        Fill in your details below — it will open your Gmail app with a ready-to-send prefilled email draft!
+      </p>
+      <form id="hireCallForm" style="display:flex;flex-direction:column;gap:0.95rem;">
+        <div class="form-group">
+          <label for="hireName">Your Name *</label>
+          <input type="text" id="hireName" class="form-control" placeholder="Enter your name" required>
+        </div>
+        <div class="form-group">
+          <label for="hirePhone">Mobile / WhatsApp Number *</label>
+          <input type="tel" id="hirePhone" class="form-control" placeholder="+91 98765 43210" required>
+        </div>
+        <div class="form-group">
+          <label for="hireTopic">Kya Baat Karni Hai? (Project / 1:1 Call Details) *</label>
+          <textarea id="hireTopic" class="form-control" placeholder="Briefly explain your project, business idea, or what you want to discuss on the 1:1 call..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;margin-top:0.3rem;">
+          Send Email via Gmail ↗
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Bottom 1:1 Call / Hire Toast Bar -->
+  <div class="hire-toast" id="hireToast">
+    <div class="toast-avatar-wrap">
+      <div class="toast-avatar"><img src="assets/logo.jpg" alt="Idea Lelo"></div>
+      <span class="online-dot"></span>
+    </div>
+    <div class="toast-text">
+      Need a <span>1:1 Call</span> or Project Work?
+      <span class="toast-status">● Online — Book Meet / Hire @idea.lelo</span>
+    </div>
+    <button type="button" class="toast-btn" id="openHireModalBtn">Book 1:1 Call</button>
+    <button type="button" class="toast-close" id="closeHireToastBtn" aria-label="Dismiss">✕</button>
+  </div>
+
   <div class="toast-msg" id="toastMsg"></div>
 
   <script src="js/store.js"></script>

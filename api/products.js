@@ -19,6 +19,9 @@ export default function handler(req, res) {
     if (process.env.RAZORPAY_KEY_ID) {
       settings.razorpayKeyId = process.env.RAZORPAY_KEY_ID;
     }
+    if (process.env.GMAIL_USER) {
+      settings.contactEmail = process.env.GMAIL_USER;
+    }
 
     // If authenticated admin requests catalog, return full data including downloadLinks
     if (isAdmin) {

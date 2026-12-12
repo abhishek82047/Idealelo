@@ -23,6 +23,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderProducts();
   bindEvents();
   handleDeepLink();
+  setTimeout(() => {
+    const ht = document.getElementById('hireToast');
+    if (ht && !sessionStorage.getItem('idealelo_hire_dismissed')) {
+      ht.classList.add('show');
+    }
+  }, 1200);
 });
 
 function initThemeToggle() {
@@ -622,7 +628,18 @@ function buildDownloadButtonsHtml(links, productId, isFree) {
   }).join('');
 }
 
-async function startRazorpayCheckout(product) {
+let pendingCheckoutProduct = null;
+
+function startRazorpayCheckout(product) {
+  pendingCheckoutProduct = product;
+  const savedBuyer = JSON.parse(localStorage.getItem('idealelo_buyer_info') || '{}');
+  if (savedBuyer.name) document.getElementById('buyerNameInput').value = savedBuyer.name;
+  if (savedBuyer.email) document.getElementById('buyerEmailInput').value = savedBuyer.email;
+  document.getElementById('confirmPayBtn').textContent = `Proceed to Pay ₹${product.salePrice} ↗`;
+  document.getElementById('buyerCheckoutModal').classList.add('active');
+}
+
+async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
   const payBtn = document.getElementById('razorpayPayBtn');
   if (payBtn) {
     payBtn.disabled = true;
@@ -645,7 +662,7 @@ async function startRazorpayCheckout(product) {
         const orderData = await orderRes.json();
         const expectedLocalPaise = Math.round((Number(product.salePrice) || 0) * 100);
         if (orderData.amount !== expectedLocalPaise) {
-          showToast(`Note: Live server price is ₹${orderData.amount / 100}. Publish Admin changes to GitHub to update live Razorpay price!`);
+          showToast(`Note: Live server price is ₹${orderData.amount / 100}.`);
         }
         if (typeof Razorpay === 'undefined') {
           showToast('Razorpay SDK failed to load. Check internet connection.');
@@ -661,9 +678,13 @@ async function startRazorpayCheckout(product) {
           description: product.title,
           image: 'assets/favicon.png',
           order_id: orderData.orderId,
+          prefill: {
+            name: buyerName,
+            email: buyerEmail
+          },
           handler: async function (response) {
             try {
-              showToast('Verifying payment...');
+              showToast('Verifying payment & sending email...');
               const verifyRes = await fetch('/api/verify-payment', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -671,7 +692,9 @@ async function startRazorpayCheckout(product) {
                   productId: product.id,
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature
+                  razorpay_signature: response.razorpay_signature,
+                  buyerName,
+                  buyerEmail
                 })
               });
               const verifyData = await verifyRes.json();
@@ -680,7 +703,7 @@ async function startRazorpayCheckout(product) {
                 resetPayBtn(product);
                 return;
               }
-              onPaymentSuccess(product, verifyData.paymentId, verifyData.downloadLinks);
+              onPaymentSuccess(product, verifyData.paymentId, verifyData.downloadLinks, verifyData.emailSent ? buyerEmail : null);
             } catch (err) {
               showToast('Verification error: ' + err.message);
               resetPayBtn(product);
@@ -717,7 +740,7 @@ async function startRazorpayCheckout(product) {
 
   if (!keyId) {
     const proceedDemo = confirm(
-      `Local Preview Mode: Deploy on Vercel with RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET for live payments.\n\nClick OK to simulate a test unlock for ₹${product.salePrice}.`
+      `Local Preview Mode: Deploy on Vercel with RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET & Gmail keys for live payment + email.\n\nClick OK to simulate a test unlock for ₹${product.salePrice}.`
     );
     if (proceedDemo) {
       onPaymentSuccess(product, 'DEMO_PAY_' + Date.now(), getProductDownloadLinks(product));
@@ -740,6 +763,7 @@ async function startRazorpayCheckout(product) {
     name: settings.storeName || 'Idea Lelo Store',
     description: product.title,
     image: 'assets/favicon.png',
+    prefill: { name: buyerName, email: buyerEmail },
     handler: function (response) {
       onPaymentSuccess(product, response.razorpay_payment_id, getProductDownloadLinks(product));
     },
@@ -764,10 +788,10 @@ function resetPayBtn(product) {
   }
 }
 
-function onPaymentSuccess(product, paymentId, verifiedLinks = null) {
+function onPaymentSuccess(product, paymentId, verifiedLinks = null, emailedTo = null) {
   const linksToSave = (verifiedLinks && verifiedLinks.length) ? verifiedLinks : getProductDownloadLinks(product);
   StoreEngine.markUnlocked(product.id, linksToSave);
-  showToast('Payment verified! Download unlocked.');
+  showToast(emailedTo ? `Unlocked & emailed to ${emailedTo}!` : 'Payment verified! Download unlocked.');
   renderProducts();
 
   if (currentModalProduct && currentModalProduct.id === product.id) {
@@ -776,10 +800,12 @@ function onPaymentSuccess(product, paymentId, verifiedLinks = null) {
     const downloadList = document.getElementById('modalDownloadList');
     const actionWrap = document.getElementById('modalActionWrap');
 
-    paymentRef.textContent = `Payment ID: ${paymentId}`;
+    paymentRef.textContent = emailedTo
+      ? `Payment ID: ${paymentId} • Lifetime links sent to ${emailedTo}`
+      : `Payment ID: ${paymentId}`;
     downloadList.innerHTML = buildDownloadButtonsHtml(linksToSave, product.id, false);
     unlockedBanner.style.display = 'flex';
-    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${linksToSave.length} LINK${linksToSave.length > 1 ? 'S' : ''})</span>`;
+    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${linksToSave.length} LINK${linksToSave.length > 1 ? 'S' : ''})</span>`;
   }
 }
 
@@ -887,6 +913,50 @@ function bindEvents() {
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && currentModalProduct) closeProductModal(true);
+  });
+
+  // Buyer Checkout Modal submit
+  document.getElementById('buyerModalClose')?.addEventListener('click', () => {
+    document.getElementById('buyerCheckoutModal').classList.remove('active');
+  });
+  document.getElementById('buyerCheckoutForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('buyerNameInput').value.trim();
+    const email = document.getElementById('buyerEmailInput').value.trim();
+    if (!name || !email || !pendingCheckoutProduct) return;
+    localStorage.setItem('idealelo_buyer_info', JSON.stringify({ name, email }));
+    document.getElementById('buyerCheckoutModal').classList.remove('active');
+    executeRazorpayCheckout(pendingCheckoutProduct, name, email);
+  });
+
+  // Floating 1:1 Call / Hire Bar & Booking Modal (Prefilled Gmail mailto draft)
+  document.getElementById('openHireModalBtn')?.addEventListener('click', () => {
+    document.getElementById('hireCallModal').classList.add('active');
+  });
+  document.getElementById('closeHireToastBtn')?.addEventListener('click', () => {
+    const ht = document.getElementById('hireToast');
+    ht.classList.remove('show');
+    ht.classList.add('hide');
+    sessionStorage.setItem('idealelo_hire_dismissed', '1');
+  });
+  document.getElementById('hireModalClose')?.addEventListener('click', () => {
+    document.getElementById('hireCallModal').classList.remove('active');
+  });
+  document.getElementById('hireCallForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('hireName').value.trim();
+    const phone = document.getElementById('hirePhone').value.trim();
+    const topic = document.getElementById('hireTopic').value.trim();
+    const toEmail = StoreEngine.getSettings().contactEmail || 'idealelo.contact@gmail.com';
+
+    const subject = encodeURIComponent(`1:1 Call / Project Request from ${name}`);
+    const body = encodeURIComponent(
+      `Hi Idea Lelo Team,\n\nI would like to book a 1:1 Call / discuss a project.\n\nName: ${name}\nMobile / WhatsApp: ${phone}\nTopic / Details:\n${topic}\n\nSent via Idea Lelo Store`
+    );
+
+    document.getElementById('hireCallModal').classList.remove('active');
+    window.location.href = `mailto:${encodeURIComponent(toEmail)}?subject=${subject}&body=${body}`;
+    showToast('Opening your Gmail / Mail app with prefilled draft!');
   });
 
   // Copy direct product link
