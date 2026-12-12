@@ -135,42 +135,57 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
     ? product.downloadLinks.filter(l => l && l.url)
     : (product.downloadUrl ? [{ label: 'Download Now', url: product.downloadUrl }] : []);
 
-  const subject = `Your ${product.title} Download Links — Idea Lelo Store`;
+  const shortRef = String(paymentId || '').slice(-6).toUpperCase();
+  const subject = `Order Confirmed: ${product.title} (Receipt #${shortRef})`;
 
   const plainLines = links.map((l, i) => `${i + 1}. ${l.label || `Download File ${i + 1}`}: ${l.url}`).join('\n');
   const textBody = [
     `Hi ${safeName},`,
     ``,
-    `Thank you for getting "${product.title}" from Idea Lelo Store (@idea.lelo).`,
-    `Payment / Reference ID: ${paymentId}`,
+    `Thank you for your purchase on Idea Lelo Store (@idea.lelo).`,
+    `Product: ${product.title}`,
+    `Payment ID: ${paymentId}`,
     ``,
-    `Your Download Links:`,
+    `Your Lifetime Download Links:`,
     plainLines,
     ``,
-    `Keep this email saved for lifetime access to your files.`,
+    `Keep this email for future downloads.`,
     ``,
     `Best regards,`,
-    `Enough Editor — Idea Lelo Store (@idea.lelo)`
+    `Enough Editor — Idea Lelo Store`
   ].join('\n');
 
   const linksHtml = links.map((l, i) => `
-    <a href="${l.url}" target="_blank" style="display:inline-block;margin:6px 8px 6px 0;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700;font-size:14px;">
-      ${l.label || `Download File ${i + 1}`} ↗
+    <a href="${l.url}" target="_blank" style="display:inline-block;margin:6px 8px 6px 0;background-color:#7c3aed;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:6px;font-weight:600;font-size:14px;">
+      ${l.label || `Download File ${i + 1}`}
     </a>
   `).join('');
 
   const htmlBody = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;background:#ffffff;color:#111827;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
-      <h2 style="margin:0 0 8px;font-size:20px;color:#7c3aed;">Idea Lelo Store</h2>
-      <p style="margin:0 0 12px;font-size:15px;color:#1f2937;">Hi <strong>${safeName}</strong>,</p>
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;background:#ffffff;color:#111827;padding:24px;border:1px solid #e5e7eb;border-radius:10px;">
+      <h2 style="margin:0 0 8px;font-size:20px;color:#111827;">Payment Receipt &amp; Download Access</h2>
       <p style="margin:0 0 16px;font-size:14px;color:#4b5563;line-height:1.6;">
-        Thank you for getting <strong>${product.title}</strong>! Your access is confirmed (Ref: <strong>${paymentId}</strong>). Click below to download your files anytime:
+        Hi ${safeName}, thank you for your purchase on <strong>Idea Lelo Store</strong> (@idea.lelo). Your order is confirmed and your files are ready below.
       </p>
-      <div style="margin:16px 0;padding:14px 16px;background:#f9f7ff;border:1px solid #e9d5ff;border-radius:10px;">
+
+      <table style="width:100%;border-collapse:collapse;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:18px;">
+        <tr>
+          <td style="padding:10px 14px;font-size:13px;color:#6b7280;border-bottom:1px solid #e5e7eb;width:32%;">Product</td>
+          <td style="padding:10px 14px;font-size:13px;font-weight:600;color:#111827;border-bottom:1px solid #e5e7eb;">${product.title}</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 14px;font-size:13px;color:#6b7280;">Payment ID</td>
+          <td style="padding:10px 14px;font-size:13px;font-weight:600;color:#111827;">${paymentId}</td>
+        </tr>
+      </table>
+
+      <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#111827;">Your Lifetime Download Links:</p>
+      <div style="margin-bottom:18px;">
         ${linksHtml}
       </div>
-      <p style="margin:16px 0 0;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:12px;">
-        Sent by Enough Editor • Idea Lelo Store (@idea.lelo) • Keep this email for lifetime access.
+
+      <p style="margin:0;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:12px;">
+        You received this transactional email because you completed a purchase on Idea Lelo Store (Enough Editor). Keep this email for future downloads.
       </p>
     </div>
   `;
