@@ -394,6 +394,43 @@
     <span class="online-dot"></span>
   </button>
 
+  <!-- AI FAQ & Product Assistant Bot -->
+  <button type="button" class="ai-bot-fab" id="aiBotFab" aria-label="Ask Idea Lelo AI" title="Ask AI Assistant (Hindi / English)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+      <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
+    </svg>
+    <span>AI Help</span>
+  </button>
+
+  <div class="ai-bot-panel" id="aiBotPanel" role="dialog" aria-label="Idea Lelo AI Assistant">
+    <div class="ai-bot-header">
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <img src="assets/logo.jpg" alt="AI Bot" class="ai-bot-avatar">
+        <div>
+          <strong style="display:block;font-size:0.9rem;color:var(--text);">Idea Lelo AI Assistant</strong>
+          <span style="font-size:0.7rem;color:#4ade80;">● Online • Hindi &amp; English</span>
+        </div>
+      </div>
+      <button type="button" class="mob-close-btn" id="aiBotCloseBtn" style="position:static;width:32px;height:32px;font-size:0.95rem;" aria-label="Close AI Chat">✕</button>
+    </div>
+
+    <div class="ai-bot-messages" id="aiBotMessages"></div>
+
+    <div class="ai-bot-chips" id="aiBotChips">
+      <button type="button" class="ai-chip" data-q="Show all products">All Packs</button>
+      <button type="button" class="ai-chip" data-q="Free products dikhao">Free Drops</button>
+      <button type="button" class="ai-chip" data-q="Payment kaise kare?">How to Pay?</button>
+      <button type="button" class="ai-chip" data-q="1:1 call book karna hai">Book 1:1 Call</button>
+    </div>
+
+    <form class="ai-bot-input-row" id="aiBotForm">
+      <input type="text" id="aiBotInput" class="form-control" placeholder="Ask in Hindi or English..." autocomplete="off" required>
+      <button type="submit" class="btn-primary btn-sm" style="padding:0.65rem 1rem;">Send</button>
+    </form>
+  </div>
+
   <div class="toast-msg" id="toastMsg"></div>
 
   <script src="js/store.js"></script>

@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   handleDeepLink();
   startLiveCatalogSync();
   recoverPendingMobilePayment();
+  initAiBot();
   setTimeout(() => {
     const ht = document.getElementById('hireToast');
     const fab = document.getElementById('hireMiniFab');
@@ -1073,19 +1074,15 @@ function bindEvents() {
     ht.classList.remove('show');
     ht.classList.add('hide');
     sessionStorage.setItem('idealelo_hire_dismissed', '1');
-    setTimeout(() => {
-      if (fab) fab.classList.add('show');
-    }, 180);
+    if (fab) fab.classList.add('show');
   });
   document.getElementById('hireMiniFab')?.addEventListener('click', () => {
     const ht = document.getElementById('hireToast');
     const fab = document.getElementById('hireMiniFab');
     if (fab) fab.classList.remove('show');
     sessionStorage.removeItem('idealelo_hire_dismissed');
-    setTimeout(() => {
-      ht.classList.remove('hide');
-      ht.classList.add('show');
-    }, 140);
+    ht.classList.remove('hide');
+    ht.classList.add('show');
   });
   document.getElementById('hireModalClose')?.addEventListener('click', () => {
     document.getElementById('hireCallModal').classList.remove('active');
@@ -1189,6 +1186,155 @@ function startLiveCatalogSync() {
   window.addEventListener('focus', () => {
     checkForUpdates();
     recoverPendingMobilePayment();
+  });
+}
+
+function initAiBot() {
+  const fab = document.getElementById('aiBotFab');
+  const panel = document.getElementById('aiBotPanel');
+  const closeBtn = document.getElementById('aiBotCloseBtn');
+  const form = document.getElementById('aiBotForm');
+  const input = document.getElementById('aiBotInput');
+  const msgs = document.getElementById('aiBotMessages');
+  if (!fab || !panel || !msgs) return;
+
+  const appendMsg = (html, role) => {
+    const div = document.createElement('div');
+    div.className = `ai-msg ${role}`;
+    div.innerHTML = html;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    div.querySelectorAll('[data-open-prod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        panel.classList.remove('open');
+        openProductModal(btn.dataset.openProd);
+      });
+    });
+    div.querySelectorAll('[data-open-hire]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        panel.classList.remove('open');
+        document.getElementById('hireCallModal')?.classList.add('active');
+      });
+    });
+  };
+
+  // Welcome greeting
+  appendMsg(
+    `Namaste! 👋 Main <strong>Idea Lelo AI</strong> hoon.<br>Aap mujhse <strong>Hindi, Hinglish ya English</strong> mein kisi bhi digital pack, pricing, free drops, payment ya 1:1 call ke baare mein pooch sakte hain!`,
+    'bot'
+  );
+
+  const generateReply = (rawQuery) => {
+    const q = rawQuery.trim().toLowerCase();
+    const isHindi = /\b(kya|kaise|kitne|kitna|batao|dikhao|chahiye|hai|hain|bhai|karna|milega|kaha|kab|free me|paise|paisa|nahi|nhi|hoga)\b/.test(q) || /[\u0900-\u097F]/.test(rawQuery);
+    const products = StoreEngine.getProducts();
+    const categories = StoreEngine.getCategories();
+
+    const formatProdCards = (list) => list.slice(0, 4).map(p => {
+      const price = Number(p.salePrice) || 0;
+      const badge = price <= 0 ? 'FREE' : `₹${price}`;
+      return `
+        <div class="ai-prod-mini">
+          <div style="min-width:0;">
+            <strong style="display:block;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.title)}</strong>
+            <span style="font-size:0.7rem;color:var(--muted);">${escapeHtml(p.category || '')} • <strong style="color:var(--lemon);">${badge}</strong></span>
+          </div>
+          <button type="button" class="btn-primary btn-sm" style="padding:0.32rem 0.65rem;font-size:0.68rem;" data-open-prod="${escapeAttr(p.id)}">Open →</button>
+        </div>
+      `;
+    }).join('');
+
+    // 1. 1:1 Call / Hire / Project inquiry
+    if (/(1:1|call|meet|hire|project|contact|talk|baat|consult)/.test(q)) {
+      return isHindi
+        ? `Aap seedha <strong>1:1 Call ya Project</strong> book kar sakte hain! Neeche button par click karke apna Name, Mobile No. aur topic daalein — seedha Gmail draft khul jaayega:<div style="margin-top:0.5rem;"><button type="button" class="btn-primary btn-sm" data-open-hire="1">Book 1:1 Call Now ↗</button></div>`
+        : `You can book a <strong>1:1 Strategy Call or Project</strong> directly! Click below to enter your Name, Mobile & topic:<div style="margin-top:0.5rem;"><button type="button" class="btn-primary btn-sm" data-open-hire="1">Book 1:1 Call Now ↗</button></div>`;
+    }
+
+    // 2. Payment / Razorpay / UPI FAQ
+    if (/(pay|payment|razorpay|upi|gpay|phonepe|card|buy|kharid)/.test(q)) {
+      return isHindi
+        ? `Payment karna bahut easy hai:<br>1. Apna pasandida pack open karein aur <strong>Pay via Razorpay</strong> dabayein.<br>2. Apna <strong>Name & Email</strong> daalein.<br>3. <strong>GPay, PhonePe, UPI ya Card</strong> se pay karein — turant download buttons unlock honge aur aapke Email Inbox par bhi lifetime link aa jaayega!`
+        : `Paying is super simple:<br>1. Open any pack and click <strong>Pay via Razorpay</strong>.<br>2. Enter your <strong>Name & Email</strong>.<br>3. Complete payment via <strong>UPI, GPay, PhonePe or Card</strong> — download links unlock instantly on screen and are also emailed to you!`;
+    }
+
+    // 3. Email / Download / Spam / Lifetime Access FAQ
+    if (/(email|mail|gmail|inbox|spam|download|link|lifetime)/.test(q) && !/(free)/.test(q)) {
+      return isHindi
+        ? `Payment ya Free claim ke baad saare download links turant screen par unlock hote hain aur aapke <strong>Gmail par receipt</strong> bhi jaati hai. Agar kabhi email na dikhe toh Promotions/Spam folder ek baar check kar lein ya footer se <strong>Gmail Support</strong> par message karein.`
+        : `Right after payment or free claim, all download links unlock on screen and are emailed to your Gmail for lifetime access. If you don't see it, check Promotions/Spam or reach out via <strong>Gmail Support</strong> in the footer.`;
+    }
+
+    // 4. Free Drops inquiry
+    if (/(free|muft|0 rs|₹0|zero)/.test(q)) {
+      const freeList = products.filter(p => (Number(p.salePrice) || 0) <= 0);
+      if (freeList.length === 0) {
+        return isHindi
+          ? `Abhi koi Free Drop live nahi hai, par naye drops roz add hote hain! Saare packs dekhne ke liye "All Packs" try karein.`
+          : `There are no ₹0 Free Drops live right now, check back soon or browse our paid packs!`;
+      }
+      return (isHindi ? `Yeh rahe humare <strong>Free Drops (₹0)</strong> — bas Name & Email daal kar unlock karein:` : `Here are our <strong>Free Drops (₹0)</strong> — enter Name & Email to unlock:`) + formatProdCards(freeList);
+    }
+
+    // 5. All products / catalog / categories
+    if (/(all|sab|sabhi|list|catalog|show|dikhao|pack|packs|product|products|category|categories)/.test(q) && q.split(/\s+/).length <= 4) {
+      if (products.length === 0) {
+        return isHindi
+          ? `Abhi store mein naye digital packs upload ho rahe hain! Categories: ${escapeHtml(categories.join(', '))}.`
+          : `New digital packs are being added right now! Categories: ${escapeHtml(categories.join(', '))}.`;
+      }
+      return (isHindi ? `Hamare store mein abhi <strong>${products.length} digital packs</strong> available hain:` : `We currently have <strong>${products.length} digital packs</strong> available:`) + formatProdCards(products);
+    }
+
+    // 6. Smart product keyword match
+    const words = q.split(/\s+/).filter(w => w.length > 2 && !['pack', 'product', 'kya', 'hai', 'price', 'rate', 'batao', 'about', 'tell', 'show', 'want', 'need'].includes(w));
+    const matched = products.filter(p => {
+      const hay = `${p.title} ${p.category} ${p.description} ${(p.features || []).join(' ')}`.toLowerCase();
+      return words.some(w => hay.includes(w));
+    });
+
+    if (matched.length > 0) {
+      return (isHindi ? `Mujhe aapke search se related yeh packs mile:` : `Here are the packs matching your query:`) + formatProdCards(matched);
+    }
+
+    // 7. Greeting / fallback
+    if (/(hi|hello|hey|namaste|hii|helo)/.test(q)) {
+      return isHindi
+        ? `Hello! 😊 Aap kisi pack ka naam, price, free drops, ya payment ke baare mein pooch sakte hain.`
+        : `Hello! 😊 Ask me about any digital pack, pricing, free drops, Razorpay payment, or booking a 1:1 call!`;
+    }
+
+    return isHindi
+      ? `Main aapki help karne ke liye ready hoon! Aap pooch sakte hain:<br>• Kisi pack ke baare mein (jaise <em>"Thumbnail pack"</em>)<br>• <em>"Free drops dikhao"</em><br>• <em>"Payment kaise kare?"</em><br>• <em>"1:1 call book karna hai"</em>`
+      : `I'm here to help! You can ask me about:<br>• Any digital pack (e.g. <em>"Show all products"</em>)<br>• <em>"Free drops"</em><br>• <em>"How to pay?"</em><br>• <em>"Book a 1:1 call"</em>`;
+  };
+
+  const handleSend = (text) => {
+    const clean = text.trim();
+    if (!clean) return;
+    appendMsg(escapeHtml(clean), 'user');
+    setTimeout(() => {
+      appendMsg(generateReply(clean), 'bot');
+    }, 220);
+  };
+
+  fab.addEventListener('click', () => {
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) {
+      setTimeout(() => input.focus(), 150);
+    }
+  });
+  closeBtn?.addEventListener('click', () => panel.classList.remove('open'));
+
+  document.querySelectorAll('#aiBotChips .ai-chip').forEach(chip => {
+    chip.addEventListener('click', () => handleSend(chip.dataset.q || chip.textContent));
+  });
+
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = input.value;
+    input.value = '';
+    handleSend(val);
   });
 }
 
