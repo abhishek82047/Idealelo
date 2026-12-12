@@ -143,18 +143,31 @@ export default async function handler(req, res) {
         `;
 
         if (appsScriptUrl) {
-          const gasRes = await fetch(appsScriptUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: buyerEmail,
-              subject,
-              text: textBody,
-              html: htmlBody
-            })
-          });
-          emailSent = gasRes.ok;
-        } else {
+          try {
+            const gasRes = await fetch(appsScriptUrl, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                to: buyerEmail,
+                subject,
+                text: textBody,
+                html: htmlBody
+              })
+            });
+            const gasText = await gasRes.text();
+            if (gasRes.ok && gasText.includes('ok')) {
+              emailSent = true;
+            } else {
+              console.warn('Apps Script non-ok response:', gasRes.status, gasText.slice(0, 200));
+            }
+          } catch (gasErr) {
+            console.warn('Apps Script fetch error:', gasErr.message);
+          }
+        }
+
+        // Automatic SMTP fallback if Apps Script wasn't set or failed
+        if (!emailSent && gmailUser && gmailPass) {
           const transporter = getTransporter(gmailUser, gmailPass);
           await transporter.sendMail({
             from: gmailUser,
