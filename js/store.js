@@ -4,8 +4,8 @@
  * + Optional one-click GitHub REST API publish for live updates from Admin Panel.
  */
 
-const STORAGE_KEY = 'idealelo_store_data_v2';
-const DIRTY_KEY = 'idealelo_dirty_edits_v2';
+const STORAGE_KEY = 'idealelo_store_data_v3';
+const DIRTY_KEY = 'idealelo_dirty_edits_v3';
 const UNLOCKED_KEY = 'idealelo_unlocked_products_v1';
 const GITHUB_CFG_KEY = 'idealelo_github_cfg_v1';
 
@@ -13,19 +13,19 @@ const StoreEngine = {
   data: null,
 
   async init(adminPasscode = '') {
-    const isAdminMode = Boolean(adminPasscode);
     const isHttp = window.location.protocol.startsWith('http');
 
-    // 1. In Admin mode, use unpublished localStorage edits if present;
-    //    On public Storefront over HTTP/Vercel, ALWAYS fetch /api/products so button price & Razorpay price NEVER mismatch!
-    const isDirty = localStorage.getItem(DIRTY_KEY) === '1';
-    const localRaw = localStorage.getItem(STORAGE_KEY);
-    if ((isAdminMode || !isHttp) && isDirty && localRaw) {
-      try {
-        this.data = JSON.parse(localRaw);
-        return this.data;
-      } catch (e) {
-        console.warn('Corrupt local cache, falling back to server');
+    // Only use localStorage fallback when running offline via file://
+    if (!isHttp) {
+      const isDirty = localStorage.getItem(DIRTY_KEY) === '1';
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      if (isDirty && localRaw) {
+        try {
+          this.data = JSON.parse(localRaw);
+          return this.data;
+        } catch (e) {
+          console.warn('Corrupt local cache');
+        }
       }
     }
 

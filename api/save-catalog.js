@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     if (!token) {
       return res.status(200).json({
         synced: false,
-        message: 'GITHUB_TOKEN not set in Vercel Environment Variables. Add GITHUB_TOKEN to auto-publish admin edits live.'
+        message: 'GITHUB_TOKEN not set in Vercel Environment Variables.'
       });
     }
 
@@ -38,20 +38,24 @@ export default async function handler(req, res) {
       'Content-Type': 'application/json'
     };
 
-    // Retry up to 3 times on 409 SHA conflict when multiple edits/deletes happen rapidly
-    let putRes;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    const jsonStr = JSON.stringify(newData, null, 2);
+    const contentBase64 = Buffer.from(jsonStr, 'utf-8').toString('base64');
+
+    // Retry up to 4 times on 409 SHA conflict (handles rapid consecutive deletes/edits)
+    let lastStatus = 500;
+    let lastErr = 'GitHub sync failed';
+    for (let attempt = 0; attempt < 4; attempt++) {
       let sha;
-      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, { headers, cache: 'no-store' });
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
+        headers,
+        cache: 'no-store'
+      });
       if (getRes.ok) {
         const existing = await getRes.json();
         sha = existing.sha;
       }
 
-      const jsonStr = JSON.stringify(newData, null, 2);
-      const contentBase64 = Buffer.from(jsonStr, 'utf-8').toString('base64');
-
-      putRes = await fetch(apiUrl, {
+      const putRes = await fetch(apiUrl, {
         method: 'PUT',
         headers,
         body: JSON.stringify({
@@ -62,20 +66,24 @@ export default async function handler(req, res) {
         })
       });
 
-      if (putRes.ok || putRes.status !== 409) {
+      if (putRes.ok) {
+        return res.status(200).json({
+          synced: true,
+          message: 'Saved & synced live!'
+        });
+      }
+
+      lastStatus = putRes.status;
+      const errBody = await putRes.json().catch(() => ({}));
+      lastErr = errBody.message || `GitHub HTTP ${lastStatus}`;
+
+      if (lastStatus !== 409) {
         break;
       }
+      await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
     }
 
-    if (!putRes.ok) {
-      const errBody = await putRes.json().catch(() => ({}));
-      return res.status(putRes.status).json({ error: errBody.message || 'GitHub sync failed' });
-    }
-
-    return res.status(200).json({
-      synced: true,
-      message: 'Saved & synced live! Vercel will redeploy in ~20 seconds.'
-    });
+    return res.status(lastStatus).json({ error: lastErr });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
