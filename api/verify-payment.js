@@ -1,7 +1,6 @@
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
+import { loadCatalog } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -37,9 +36,8 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'Invalid payment signature. Verification failed.' });
     }
 
-    // Signature valid -> fetch real download links from server data/products.json
-    const filePath = path.join(process.cwd(), 'data', 'products.json');
-    const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    // Signature valid -> fetch real download links from live catalog
+    const data = await loadCatalog();
     const product = (data.products || []).find(p => p.id === productId);
 
     if (!product) {

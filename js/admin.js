@@ -431,7 +431,7 @@ function bindAdminEvents() {
   document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
 
   // Save Product
-  document.getElementById('productForm').addEventListener('submit', e => {
+  document.getElementById('productForm').addEventListener('submit', async e => {
     e.preventDefault();
     const existingId = document.getElementById('prodId').value.trim();
     const title = document.getElementById('prodTitle').value.trim();
@@ -442,6 +442,11 @@ function bindAdminEvents() {
       showToast('Please add at least one valid download URL.');
       return;
     }
+
+    const saveBtn = document.getElementById('saveProdBtn');
+    const prevBtnText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Syncing Live...';
 
     const product = {
       id: existingId || StoreEngine.slugify(title),
@@ -463,14 +468,17 @@ function bindAdminEvents() {
     renderAdminProducts();
     renderAdminCategories();
     resetProductForm();
+
     const pass = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
-    StoreEngine.syncToServer(pass).then(res => {
-      if (res?.synced) {
-        showToast('Saved & synced live! Vercel updating (~20s).');
-      } else {
-        showToast(existingId ? 'Saved locally! Set GITHUB_TOKEN in Vercel for auto live sync.' : 'Added locally! Set GITHUB_TOKEN in Vercel for auto live sync.');
-      }
-    });
+    const res = await StoreEngine.syncToServer(pass);
+    saveBtn.disabled = false;
+    saveBtn.textContent = prevBtnText;
+
+    if (res?.synced) {
+      showToast(existingId ? 'Updated & Live Now!' : 'Added & Live Now!');
+    } else {
+      showToast(res?.error ? `Sync error: ${res.error}` : 'Saved locally! Set GITHUB_TOKEN in Vercel for live sync.');
+    }
   });
 
   // Add Category

@@ -1,15 +1,12 @@
-import fs from 'fs';
-import path from 'path';
+import { loadCatalog } from './_catalog.js';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const filePath = path.join(process.cwd(), 'data', 'products.json');
-    const raw = fs.readFileSync(filePath, 'utf-8');
-    const data = JSON.parse(raw);
+    const data = await loadCatalog();
 
     const expectedPass = process.env.ADMIN_PASSCODE || data.settings?.adminPasscode || 'admin123';
     const providedPass = req.headers['x-admin-passcode'] || '';
@@ -23,7 +20,6 @@ export default function handler(req, res) {
       settings.contactEmail = process.env.GMAIL_USER;
     }
 
-    // If authenticated admin requests catalog, return full data including downloadLinks
     if (isAdmin) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({
@@ -33,7 +29,6 @@ export default function handler(req, res) {
       });
     }
 
-    // Public storefront: strip actual download URLs from paid products
     const sanitizedProducts = (data.products || []).map(p => {
       const price = Number(p.salePrice) || 0;
       const links = Array.isArray(p.downloadLinks) && p.downloadLinks.length > 0

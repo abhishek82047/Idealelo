@@ -1,5 +1,4 @@
-import fs from 'fs';
-import path from 'path';
+import { loadCatalog } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -12,8 +11,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing productId' });
     }
 
-    const filePath = path.join(process.cwd(), 'data', 'products.json');
-    const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    const data = await loadCatalog();
     const product = (data.products || []).find(p => p.id === productId);
 
     if (!product) {

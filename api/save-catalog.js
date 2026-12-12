@@ -1,5 +1,4 @@
-import fs from 'fs';
-import path from 'path';
+import { loadCatalog } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -7,8 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const filePath = path.join(process.cwd(), 'data', 'products.json');
-    const currentData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    const currentData = await loadCatalog();
 
     const expectedPass = process.env.ADMIN_PASSCODE || currentData.settings?.adminPasscode || 'admin123';
     const providedPass = req.headers['x-admin-passcode'] || '';
