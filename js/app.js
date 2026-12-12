@@ -27,10 +27,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   recoverPendingMobilePayment();
   setTimeout(() => {
     const ht = document.getElementById('hireToast');
-    if (ht && !sessionStorage.getItem('idealelo_hire_dismissed')) {
-      ht.classList.add('show');
+    const fab = document.getElementById('hireMiniFab');
+    if (sessionStorage.getItem('idealelo_hire_dismissed')) {
+      if (fab) fab.classList.add('show');
+    } else {
+      if (ht) ht.classList.add('show');
     }
-  }, 1200);
+  }, 900);
 });
 
 function initThemeToggle() {
@@ -1066,9 +1069,23 @@ function bindEvents() {
   });
   document.getElementById('closeHireToastBtn')?.addEventListener('click', () => {
     const ht = document.getElementById('hireToast');
+    const fab = document.getElementById('hireMiniFab');
     ht.classList.remove('show');
     ht.classList.add('hide');
     sessionStorage.setItem('idealelo_hire_dismissed', '1');
+    setTimeout(() => {
+      if (fab) fab.classList.add('show');
+    }, 180);
+  });
+  document.getElementById('hireMiniFab')?.addEventListener('click', () => {
+    const ht = document.getElementById('hireToast');
+    const fab = document.getElementById('hireMiniFab');
+    if (fab) fab.classList.remove('show');
+    sessionStorage.removeItem('idealelo_hire_dismissed');
+    setTimeout(() => {
+      ht.classList.remove('hide');
+      ht.classList.add('show');
+    }, 140);
   });
   document.getElementById('hireModalClose')?.addEventListener('click', () => {
     document.getElementById('hireCallModal').classList.remove('active');
