@@ -17,6 +17,36 @@
   ],
   "products": [
     {
+      "id": "test-yry8",
+      "title": "Test",
+      "category": "Business Ideas",
+      "description": "Naa",
+      "image": "assets/cover-uikit.svg",
+      "downloadUrl": "https://web.whatsapp.com/",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://web.whatsapp.com/"
+        },
+        {
+          "label": "Download Link 2",
+          "url": "https://youtube.com/"
+        }
+      ],
+      "mrp": 499,
+      "salePrice": 1,
+      "badgeText": "BESTSELLER",
+      "badgeColor": "#d946ef",
+      "badgeShape": "sharp",
+      "features": [
+        "50+ PSD Files",
+        "4K Resolution",
+        "Smart Objects",
+        "Instant Download"
+      ],
+      "createdAt": "2026-12-12T12:02:29.914Z"
+    },
+    {
       "id": "testinh-kidp",
       "title": "testinh",
       "category": "Business Ideas",
