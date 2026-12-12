@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
-import { loadCatalog } from './_catalog.js';
+import { loadCatalog, appendOrder } from './_catalog.js';
 
 // Reuse pooled SMTP connection across warm invocations for faster delivery
 let cachedTransporter = null;
@@ -170,6 +170,19 @@ export default async function handler(req, res) {
         console.error('Gmail delivery failed:', mailErr.message);
       }
     }
+
+    // 4. Persist order record to data/orders.json
+    await appendOrder({
+      paymentId: razorpay_payment_id,
+      orderId: razorpay_order_id,
+      productId: product.id,
+      productTitle: product.title,
+      amount: Number(product.salePrice) || 0,
+      buyerName: (buyerName || 'Customer').trim(),
+      buyerEmail: (buyerEmail || '').trim(),
+      emailSent,
+      createdAt: new Date().toISOString()
+    });
 
     return res.status(200).json({
       verified: true,

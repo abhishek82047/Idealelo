@@ -3,12 +3,16 @@
   "trailingSlash": false,
   "functions": {
     "api/*.js": {
-      "includeFiles": "data/products.json"
+      "includeFiles": "data/*.json"
     }
   },
   "rewrites": [
     {
       "source": "/data/products.json",
+      "destination": "/api/products"
+    },
+    {
+      "source": "/data/orders.json",
       "destination": "/api/products"
     }
   ]

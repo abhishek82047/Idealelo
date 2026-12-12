@@ -85,6 +85,7 @@
     <div class="admin-tabs">
       <button type="button" class="admin-tab active" data-tab="products">Products &amp; Badges</button>
       <button type="button" class="admin-tab" data-tab="categories">Categories</button>
+      <button type="button" class="admin-tab" data-tab="payments">All Payments</button>
       <button type="button" class="admin-tab" data-tab="settings">Razorpay &amp; Settings</button>
       <button type="button" class="admin-tab" data-tab="gmail">Gmail &amp; 1:1 Call Setup</button>
     </div>
@@ -244,6 +245,56 @@
         <div class="panel-card">
           <h3>Active Categories</h3>
           <div id="adminCategoriesList" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ALL PAYMENTS & SALES ANALYTICS -->
+    <section id="tab-payments" class="tab-pane" style="display:none;">
+      <div class="hero-stats" style="margin-top:0;margin-bottom:1.8rem;justify-content:flex-start;">
+        <div class="float-card" style="min-width:175px;">
+          <div class="num" id="payTotalSales">0</div>
+          <div class="label">Total Sales</div>
+        </div>
+        <div class="float-card" style="min-width:175px;">
+          <div class="num" id="payTotalRevenue">₹0</div>
+          <div class="label">Total Revenue</div>
+        </div>
+        <div class="float-card" style="min-width:175px;">
+          <div class="num" id="payTodaySales">0</div>
+          <div class="label">Today's Sales</div>
+        </div>
+        <div class="float-card" style="min-width:175px;">
+          <div class="num" id="payTodayRevenue">₹0</div>
+          <div class="label">Today's Revenue</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem;">
+          <h3 style="margin:0;">All Razorpay Payments</h3>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="ordersSearchInput" class="form-control" style="width:240px;padding:0.55rem 0.85rem;" placeholder="Search name, email, pay_id...">
+            <button type="button" class="btn-outline btn-sm" id="refreshOrdersBtn">↻ Refresh</button>
+            <button type="button" class="btn-primary btn-sm" id="exportOrdersCsvBtn">Export CSV</button>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Customer (Name &amp; Email)</th>
+                <th>Product</th>
+                <th>Payment ID</th>
+                <th>Amount</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">Loading payments...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>

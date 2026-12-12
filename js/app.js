@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderProducts();
   bindEvents();
   handleDeepLink();
+  startLiveCatalogSync();
   setTimeout(() => {
     const ht = document.getElementById('hireToast');
     if (ht && !sessionStorage.getItem('idealelo_hire_dismissed')) {
@@ -987,6 +988,59 @@ function showToast(msg) {
   el.classList.add('show');
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function startLiveCatalogSync() {
+  if (!window.location.protocol.startsWith('http')) return;
+
+  let lastSig = JSON.stringify({
+    c: StoreEngine.getCategories(),
+    p: StoreEngine.getProducts(),
+    s: StoreEngine.getSettings()
+  });
+
+  const checkForUpdates = async () => {
+    if (document.visibilityState === 'hidden') return;
+    try {
+      const res = await fetch('/api/products?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const fresh = await res.json();
+      const nextSig = JSON.stringify({
+        c: fresh.categories || [],
+        p: fresh.products || [],
+        s: fresh.settings || {}
+      });
+
+      if (nextSig !== lastSig) {
+        lastSig = nextSig;
+        StoreEngine.data = fresh;
+        applyStoreSettings();
+        renderCategories();
+        renderProducts();
+
+        if (document.getElementById('allProductsPageView')?.style.display !== 'none') {
+          renderAllCategories();
+          renderAllProductsGrid();
+        }
+        if (currentModalProduct && document.getElementById('productPageView')?.style.display !== 'none') {
+          const updated = StoreEngine.getProductById(currentModalProduct.id);
+          if (updated) {
+            openProductModal(updated.id);
+          } else {
+            closeProductModal(true);
+          }
+        }
+      }
+    } catch {
+      // ignore transient network errors
+    }
+  };
+
+  setInterval(checkForUpdates, 10000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdates();
+  });
+  window.addEventListener('focus', checkForUpdates);
 }
 
 function escapeHtml(str) {

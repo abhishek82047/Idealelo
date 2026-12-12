@@ -88,6 +88,109 @@ function showAdminWorkspace() {
   populateGithubForm();
   renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
   updateLivePreview();
+  loadAdminOrders();
+}
+
+let cachedOrders = [];
+
+async function loadAdminOrders() {
+  const tbody = document.getElementById('adminOrdersTbody');
+  if (!tbody) return;
+  const pass = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
+  if (!window.location.protocol.startsWith('http')) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">Payments log is available on live Vercel deployment.</td></tr>`;
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/orders?v=' + Date.now(), {
+      headers: { 'x-admin-passcode': pass },
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('Could not fetch payments');
+    const data = await res.json();
+    cachedOrders = data.orders || [];
+
+    const s = data.summary || {};
+    document.getElementById('payTotalSales').textContent = s.totalSales ?? cachedOrders.length;
+    document.getElementById('payTotalRevenue').textContent = `₹${s.totalRevenue ?? 0}`;
+    document.getElementById('payTodaySales').textContent = s.todaySales ?? 0;
+    document.getElementById('payTodayRevenue').textContent = `₹${s.todayRevenue ?? 0}`;
+
+    renderAdminOrdersTable();
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+function renderAdminOrdersTable() {
+  const tbody = document.getElementById('adminOrdersTbody');
+  if (!tbody) return;
+  const q = (document.getElementById('ordersSearchInput')?.value || '').trim().toLowerCase();
+
+  const filtered = cachedOrders.filter(o =>
+    !q ||
+    (o.buyerName || '').toLowerCase().includes(q) ||
+    (o.buyerEmail || '').toLowerCase().includes(q) ||
+    (o.paymentId || '').toLowerCase().includes(q) ||
+    (o.productTitle || '').toLowerCase().includes(q)
+  );
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">No payments found yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(o => {
+    const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+    const emailBadge = o.emailSent
+      ? `<span style="color:#4ade80;font-weight:700;font-size:0.76rem;">Sent ✓</span>`
+      : `<span style="color:var(--muted);font-size:0.76rem;">Not Sent</span>`;
+    return `
+      <tr>
+        <td style="font-size:0.78rem;color:var(--muted);white-space:nowrap;">${escapeHtml(dt)}</td>
+        <td>
+          <strong style="display:block;color:var(--text);">${escapeHtml(o.buyerName || 'Customer')}</strong>
+          <span style="font-size:0.76rem;color:var(--accent2);">${escapeHtml(o.buyerEmail || '-')}</span>
+        </td>
+        <td style="font-size:0.84rem;">${escapeHtml(o.productTitle || o.productId)}</td>
+        <td style="font-family:monospace;font-size:0.78rem;color:var(--lemon);">${escapeHtml(o.paymentId)}</td>
+        <td><strong style="color:#4ade80;">₹${Number(o.amount) || 0}</strong></td>
+        <td>${emailBadge}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function exportOrdersCsv() {
+  if (!cachedOrders.length) {
+    showToast('No payments to export.');
+    return;
+  }
+  const rows = [
+    ['Date', 'Buyer Name', 'Buyer Email', 'Product', 'Payment ID', 'Amount (INR)', 'Email Sent']
+  ];
+  cachedOrders.forEach(o => {
+    rows.push([
+      o.createdAt || '',
+      o.buyerName || '',
+      o.buyerEmail || '',
+      o.productTitle || '',
+      o.paymentId || '',
+      String(o.amount ?? 0),
+      o.emailSent ? 'Yes' : 'No'
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'idea-lelo-payments.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function renderDownloadLinkRows(links) {
@@ -395,8 +498,19 @@ function bindAdminEvents() {
 
   // Tabs
   document.querySelectorAll('.admin-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+      if (btn.dataset.tab === 'payments') loadAdminOrders();
+    });
   });
+
+  // Payments tab search, refresh, CSV export
+  document.getElementById('ordersSearchInput')?.addEventListener('input', renderAdminOrdersTable);
+  document.getElementById('refreshOrdersBtn')?.addEventListener('click', async () => {
+    await loadAdminOrders();
+    showToast('Payments refreshed!');
+  });
+  document.getElementById('exportOrdersCsvBtn')?.addEventListener('click', exportOrdersCsv);
 
   // Live preview triggers
   ['prodTitle', 'prodCategory', 'prodMrp', 'prodSalePrice', 'prodImage', 'prodDesc', 'prodBadgeText', 'prodBadgeShape', 'prodBadgeColor'].forEach(id => {
