@@ -134,6 +134,16 @@ body::after {
   transform-origin: bottom center;
   opacity: 0.85;
   pointer-events: none;
+  animation: gridDrift 8s linear infinite;
+}
+
+@keyframes gridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 60px 60px;
+  }
 }
 
 /* ==========================================================================
