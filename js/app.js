@@ -684,8 +684,11 @@ async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
             email: buyerEmail
           },
           handler: async function (response) {
+            const actionWrap = document.getElementById('modalActionWrap');
+            if (actionWrap) {
+              actionWrap.innerHTML = `<span style="color:var(--lemon);font-weight:700;font-size:0.82rem;">⚡ Unlocking your links...</span>`;
+            }
             try {
-              showToast('Verifying payment & sending email...');
               const verifyRes = await fetch('/api/verify-payment', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
