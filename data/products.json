@@ -9,102 +9,11 @@
     "adminPasscode": "admin123"
   },
   "categories": [
-    "Thumbnails",
-    "UI Kits",
-    "Video Assets",
-    "Gaming Logos",
-    "Shopify Themes"
+    "Business Ideas",
+    "Marketing Playbooks",
+    "Reel Templates",
+    "Digital Toolkits",
+    "Free Drops"
   ],
-  "products": [
-    {
-      "id": "viral-thumbnail-psd-pack",
-      "title": "50+ Viral YouTube Thumbnail PSD Pack",
-      "category": "Thumbnails",
-      "description": "High-CTR, psychology-driven YouTube thumbnail PSD templates used by top gaming & tech creators. Includes smart-object layers, 3D glowing text styles, rim-light overlays, and 4K backgrounds.",
-      "image": "assets/cover-thumbnails.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_THUMBNAIL_PACK",
-      "mrp": 499,
-      "salePrice": 49,
-      "badgeText": "BESTSELLER",
-      "badgeColor": "#f97316",
-      "badgeShape": "ribbon",
-      "features": ["50+ PSD Files", "4K Resolution", "Smart Objects", "Instant Download"],
-      "createdAt": "2026-12-01T10:00:00Z"
-    },
-    {
-      "id": "obsidian-saas-ui-kit",
-      "title": "Obsidian Dark SaaS UI Kit & Dashboard",
-      "category": "UI Kits",
-      "description": "180+ glassmorphic dark-mode UI components, analytics charts, pricing tables, and landing page sections crafted for modern SaaS founders and web developers.",
-      "image": "assets/cover-uikit.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_UI_KIT",
-      "mrp": 999,
-      "salePrice": 199,
-      "badgeText": "PRO KIT",
-      "badgeColor": "#ffc846",
-      "badgeShape": "chamfer",
-      "features": ["Figma + HTML/CSS", "180+ Components", "Mobile Responsive", "Lifetime Updates"],
-      "createdAt": "2026-12-02T10:00:00Z"
-    },
-    {
-      "id": "cinematic-luts-sfx-bundle",
-      "title": "Cinematic LUTs & Creator SFX Bundle",
-      "category": "Video Assets",
-      "description": "35+ moody orange-teal & filmic LUTs (.cube) plus 120+ punchy whooshes, risers, bass hits, and UI click sound effects for Premiere Pro, DaVinci Resolve & CapCut.",
-      "image": "assets/cover-sfx.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_SFX_BUNDLE",
-      "mrp": 299,
-      "salePrice": 19,
-      "badgeText": "HOT DEAL",
-      "badgeColor": "#ef4444",
-      "badgeShape": "pill",
-      "features": ["35+ .CUBE LUTs", "120+ WAV SFX", "Royalty Free", "All Editors"],
-      "createdAt": "2026-12-03T10:00:00Z"
-    },
-    {
-      "id": "shopify-liquid-starter",
-      "title": "Shopify OS 2.0 Liquid Sections Starter",
-      "category": "Shopify Themes",
-      "description": "Zero-app-bloat custom Shopify Liquid sections (Announcement Bar, Sticky Add-to-Cart, Comparison Table, FAQ Accordion). Drop into any theme for free!",
-      "image": "assets/cover-shopify.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_SHOPIFY_FREE",
-      "mrp": 399,
-      "salePrice": 0,
-      "badgeText": "FREE DROP",
-      "badgeColor": "#22c55e",
-      "badgeShape": "rounded",
-      "features": ["OS 2.0 Ready", "Plug & Play", "Fast Loading", "100% Free"],
-      "createdAt": "2026-12-04T10:00:00Z"
-    },
-    {
-      "id": "esports-mascot-logo-kit",
-      "title": "Esports & Gaming Mascot Logo Vector Kit",
-      "category": "Gaming Logos",
-      "description": "25+ customizable vector gaming shields, emblems, and typography lockups in AI, SVG, and transparent PNG formats.",
-      "image": "assets/cover-logos.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_LOGO_KIT",
-      "mrp": 599,
-      "salePrice": 99,
-      "badgeText": "",
-      "badgeColor": "#a855f7",
-      "badgeShape": "sharp",
-      "features": ["Vector AI + SVG", "Transparent PNG", "Commercial License"],
-      "createdAt": "2026-12-05T10:00:00Z"
-    },
-    {
-      "id": "viral-reels-motion-pack",
-      "title": "Viral Reels & Shorts Motion Templates",
-      "category": "Video Assets",
-      "description": "9:16 vertical kinetic typography hooks, animated lower thirds, and smooth zoom transitions built for Instagram Reels & YouTube Shorts.",
-      "image": "assets/cover-reels.svg",
-      "downloadUrl": "https://drive.google.com/uc?export=download&id=EXAMPLE_REELS_FREE",
-      "mrp": 0,
-      "salePrice": 0,
-      "badgeText": "NEW",
-      "badgeColor": "#06b6d4",
-      "badgeShape": "ticket",
-      "features": ["9:16 Vertical", "MOGRT + CapCut", "Free Forever"],
-      "createdAt": "2026-12-06T10:00:00Z"
-    }
-  ]
+  "products": []
 }

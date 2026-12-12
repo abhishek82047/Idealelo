@@ -4,8 +4,8 @@
  * + Optional one-click GitHub REST API publish for live updates from Admin Panel.
  */
 
-const STORAGE_KEY = 'idealelo_store_data_v1';
-const DIRTY_KEY = 'idealelo_dirty_edits_v1';
+const STORAGE_KEY = 'idealelo_store_data_v2';
+const DIRTY_KEY = 'idealelo_dirty_edits_v2';
 const UNLOCKED_KEY = 'idealelo_unlocked_products_v1';
 const GITHUB_CFG_KEY = 'idealelo_github_cfg_v1';
 
