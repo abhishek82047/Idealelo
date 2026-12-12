@@ -21,18 +21,42 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing Razorpay payment verification fields' });
     }
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
     if (!keySecret) {
       return res.status(500).json({ error: 'Server RAZORPAY_KEY_SECRET not configured' });
     }
 
-    // Verify HMAC-SHA256 signature from Razorpay
+    // 1. Verify HMAC-SHA256 signature from Razorpay
     const expectedSignature = crypto
       .createHmac('sha256', keySecret)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest('hex');
 
-    if (expectedSignature !== razorpay_signature) {
+    let isVerified = (expectedSignature === razorpay_signature);
+
+    // 2. Fallback: verify directly with Razorpay Payments API if HMAC didn't match
+    if (!isVerified && keyId) {
+      try {
+        const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+        const payRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
+          headers: { 'Authorization': `Basic ${auth}` }
+        });
+        if (payRes.ok) {
+          const payData = await payRes.json();
+          if (
+            (payData.status === 'captured' || payData.status === 'authorized') &&
+            payData.order_id === razorpay_order_id
+          ) {
+            isVerified = true;
+          }
+        }
+      } catch (apiErr) {
+        console.warn('Razorpay direct payment check failed:', apiErr.message);
+      }
+    }
+
+    if (!isVerified) {
       return res.status(403).json({ error: 'Invalid payment signature. Verification failed.' });
     }
 

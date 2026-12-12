@@ -23,8 +23,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'This product is free, no payment required.' });
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID || data.settings?.razorpayKeyId;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = (process.env.RAZORPAY_KEY_ID || data.settings?.razorpayKeyId || '').trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
 
     if (!keyId || !keySecret) {
       return res.status(500).json({
