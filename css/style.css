@@ -127,12 +127,12 @@ body::after {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(168, 85, 247, 0.07) 1px, transparent 1px);
+    linear-gradient(rgba(185, 70, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185, 70, 255, 0.14) 1px, transparent 1px);
   background-size: 60px 60px;
   transform: perspective(600px) rotateX(14deg) scale(1.1);
   transform-origin: bottom center;
-  opacity: 0.7;
+  opacity: 0.85;
   pointer-events: none;
 }
 
@@ -1678,8 +1678,9 @@ footer {
 
 [data-theme="light"] .grid-bg {
   background-image:
-    linear-gradient(rgba(124, 58, 237, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 58, 237, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(124, 58, 237, 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 58, 237, 0.15) 1px, transparent 1px);
+  opacity: 0.9;
 }
 
 [data-theme="light"] .navbar.scrolled {
