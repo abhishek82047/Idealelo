@@ -159,6 +159,10 @@
       <!-- Product cards rendered dynamically -->
     </div>
 
+    <div class="view-all-wrap" id="viewAllWrap">
+      <button type="button" class="btn-primary" id="viewAllBtn">View All Products (<span id="viewAllCount">0</span>) →</button>
+    </div>
+
     <div id="emptyState" style="display:none;text-align:center;padding:4rem 1rem;color:var(--muted);">
       <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--text);margin-bottom:0.5rem;">NO ASSETS FOUND</h3>
       <p>Try another category or clear your search filter.</p>
@@ -185,6 +189,50 @@
         <h3 style="margin-bottom:0.5rem;">Instant Download</h3>
         <p style="color:var(--muted);font-size:0.88rem;">Your digital asset link unlocks immediately on screen — no waiting, no complicated signups.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- Full-Page All Products View (Search + Filter + Sort) -->
+  <section class="product-page-view" id="allProductsPageView" style="display:none;max-width:1280px;">
+    <div class="product-page-topbar">
+      <button type="button" class="btn-outline btn-sm" id="backFromAllBtn">← Back to Home</button>
+      <span class="card-cat" style="margin:0;">SHOWING <span id="allProductsCount">0</span> ASSETS</span>
+    </div>
+
+    <div class="section-label">COMPLETE CATALOG</div>
+    <h1 class="section-title">ALL <em>DIGITAL PRODUCTS</em></h1>
+
+    <div class="store-controls">
+      <div class="category-pills" id="allCategoryPills"></div>
+
+      <div class="search-filter-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="allSearchInput" placeholder="Search all products...">
+        </div>
+        <select id="allPriceFilter" class="price-filter-select" aria-label="Filter by price">
+          <option value="all">All Prices</option>
+          <option value="free">Free (₹0)</option>
+          <option value="paid">Paid Assets</option>
+        </select>
+        <select id="allSortSelect" class="sort-select" aria-label="Sort products">
+          <option value="newest">Sort: Newest</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="discount">Highest Discount %</option>
+          <option value="name">Name: A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="product-grid" id="allProductsGrid"></div>
+
+    <div id="allEmptyState" style="display:none;text-align:center;padding:4rem 1rem;color:var(--muted);">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--text);margin-bottom:0.5rem;">NO MATCHING ASSETS</h3>
+      <p>Try clearing your search or changing filters.</p>
     </div>
   </section>
 
@@ -226,6 +274,13 @@
           <div class="multi-download-grid" id="modalDownloadList"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Recommended Products Section -->
+    <div class="recommended-section" id="recommendedSection" style="display:none;">
+      <div class="section-label">YOU MIGHT ALSO LIKE</div>
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);margin-bottom:0.5rem;">RECOMMENDED <em>PRODUCTS</em></h2>
+      <div class="recommended-grid" id="recommendedGrid"></div>
     </div>
   </section>
 

@@ -9,6 +9,12 @@ let activePriceFilter = 'all';
 let searchQuery = '';
 let currentModalProduct = null;
 
+// All-Products Full Page state
+let allActiveCategory = 'All';
+let allActivePriceFilter = 'all';
+let allSearchQuery = '';
+let allSortMode = 'newest';
+
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
   await StoreEngine.init();
@@ -143,6 +149,8 @@ function filterByPrice(mode) {
 function renderProducts() {
   const grid = document.getElementById('productGrid');
   const empty = document.getElementById('emptyState');
+  const viewAllWrap = document.getElementById('viewAllWrap');
+  const viewAllCount = document.getElementById('viewAllCount');
   const q = searchQuery.trim().toLowerCase();
 
   const filtered = StoreEngine.getProducts().filter(p => {
@@ -163,16 +171,114 @@ function renderProducts() {
   if (filtered.length === 0) {
     grid.innerHTML = '';
     empty.style.display = 'block';
+    if (viewAllWrap) viewAllWrap.classList.remove('visible');
     return;
   }
 
   empty.style.display = 'none';
-  grid.innerHTML = filtered.map(p => buildProductCardHtml(p)).join('');
+
+  // Mobile-only: show max 5 products on home page + "View All" button
+  const isMobile = window.innerWidth <= 768;
+  const displayList = (isMobile && filtered.length > 5) ? filtered.slice(0, 5) : filtered;
+
+  if (viewAllWrap && viewAllCount) {
+    if (isMobile && filtered.length > 5) {
+      viewAllCount.textContent = filtered.length;
+      viewAllWrap.classList.add('visible');
+    } else {
+      viewAllWrap.classList.remove('visible');
+    }
+  }
+
+  grid.innerHTML = displayList.map(p => buildProductCardHtml(p)).join('');
 
   grid.querySelectorAll('.product-card').forEach(card => {
     card.addEventListener('click', () => {
       openProductModal(card.dataset.id);
     });
+  });
+}
+
+function openAllProductsPage(pushHash = true) {
+  if (pushHash && window.location.hash !== '#all-products') {
+    history.pushState(null, '', '#all-products');
+  }
+  currentModalProduct = null;
+  document.getElementById('heroSection').style.display = 'none';
+  document.getElementById('marqueeStrip').style.display = 'none';
+  document.getElementById('catalog').style.display = 'none';
+  document.getElementById('how-it-works').style.display = 'none';
+  document.getElementById('productPageView').style.display = 'none';
+  document.getElementById('allProductsPageView').style.display = 'block';
+  renderAllCategories();
+  renderAllProductsGrid();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderAllCategories() {
+  const container = document.getElementById('allCategoryPills');
+  if (!container) return;
+  const cats = ['All', ...StoreEngine.getCategories()];
+  container.innerHTML = cats.map(cat => `
+    <button type="button" class="cat-pill ${cat === allActiveCategory ? 'active' : ''}" data-cat="${escapeAttr(cat)}">
+      ${escapeHtml(cat)}
+    </button>
+  `).join('');
+
+  container.querySelectorAll('.cat-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      allActiveCategory = btn.dataset.cat;
+      renderAllCategories();
+      renderAllProductsGrid();
+    });
+  });
+}
+
+function renderAllProductsGrid() {
+  const grid = document.getElementById('allProductsGrid');
+  const empty = document.getElementById('allEmptyState');
+  const countEl = document.getElementById('allProductsCount');
+  if (!grid) return;
+
+  const q = allSearchQuery.trim().toLowerCase();
+  let list = StoreEngine.getProducts().filter(p => {
+    const matchCat = allActiveCategory === 'All' || (p.category || '').toLowerCase() === allActiveCategory.toLowerCase();
+    const price = Number(p.salePrice) || 0;
+    const matchPrice =
+      allActivePriceFilter === 'all' ||
+      (allActivePriceFilter === 'free' && price <= 0) ||
+      (allActivePriceFilter === 'paid' && price > 0);
+    const matchSearch =
+      !q ||
+      (p.title || '').toLowerCase().includes(q) ||
+      (p.description || '').toLowerCase().includes(q) ||
+      (p.category || '').toLowerCase().includes(q);
+    return matchCat && matchPrice && matchSearch;
+  });
+
+  // Sorting
+  if (allSortMode === 'price-asc') {
+    list.sort((a, b) => (Number(a.salePrice) || 0) - (Number(b.salePrice) || 0));
+  } else if (allSortMode === 'price-desc') {
+    list.sort((a, b) => (Number(b.salePrice) || 0) - (Number(a.salePrice) || 0));
+  } else if (allSortMode === 'discount') {
+    list.sort((a, b) => StoreEngine.calcDiscountPercent(b.mrp, b.salePrice) - StoreEngine.calcDiscountPercent(a.mrp, a.salePrice));
+  } else if (allSortMode === 'name') {
+    list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  }
+
+  if (countEl) countEl.textContent = list.length;
+
+  if (list.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.innerHTML = list.map(p => buildProductCardHtml(p)).join('');
+  grid.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('click', () => openProductModal(card.dataset.id));
   });
 }
 
@@ -234,6 +340,10 @@ function buildProductCardHtml(p) {
 }
 
 function handleDeepLink() {
+  if (window.location.hash === '#all-products') {
+    openAllProductsPage(false);
+    return;
+  }
   const id = StoreEngine.getRequestedProductIdFromUrl();
   if (id) {
     const prod = StoreEngine.getProductById(id);
@@ -342,8 +452,33 @@ function openProductModal(productId) {
   document.getElementById('marqueeStrip').style.display = 'none';
   document.getElementById('catalog').style.display = 'none';
   document.getElementById('how-it-works').style.display = 'none';
+  document.getElementById('allProductsPageView').style.display = 'none';
   document.getElementById('productPageView').style.display = 'block';
+  renderRecommendedProducts(p);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderRecommendedProducts(currentProd) {
+  const section = document.getElementById('recommendedSection');
+  const grid = document.getElementById('recommendedGrid');
+  if (!section || !grid) return;
+
+  const others = StoreEngine.getProducts().filter(item => item.id !== currentProd.id);
+  if (others.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  // Prioritize same category first, then remaining products (up to 4)
+  const sameCat = others.filter(item => (item.category || '').toLowerCase() === (currentProd.category || '').toLowerCase());
+  const diffCat = others.filter(item => (item.category || '').toLowerCase() !== (currentProd.category || '').toLowerCase());
+  const recommended = [...sameCat, ...diffCat].slice(0, 4);
+
+  section.style.display = 'block';
+  grid.innerHTML = recommended.map(item => buildProductCardHtml(item)).join('');
+  grid.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('click', () => openProductModal(card.dataset.id));
+  });
 }
 
 function getProductDownloadLinks(p) {
@@ -544,14 +679,16 @@ function handleFreeDownload(productId) {
 
 function closeProductModal(updateHistory = true) {
   const pageView = document.getElementById('productPageView');
+  const allView = document.getElementById('allProductsPageView');
   if (pageView) pageView.style.display = 'none';
+  if (allView) allView.style.display = 'none';
   document.getElementById('heroSection').style.display = '';
   document.getElementById('marqueeStrip').style.display = '';
   document.getElementById('catalog').style.display = '';
   document.getElementById('how-it-works').style.display = '';
   currentModalProduct = null;
 
-  if (updateHistory && window.location.hash.startsWith('#product=')) {
+  if (updateHistory && (window.location.hash.startsWith('#product=') || window.location.hash === '#all-products')) {
     history.pushState(null, '', window.location.pathname + window.location.search);
   }
 }
@@ -579,6 +716,32 @@ function bindEvents() {
   document.getElementById('priceFilter').addEventListener('change', e => {
     activePriceFilter = e.target.value;
     renderProducts();
+  });
+
+  // View All Products button (Mobile) & All-Products Page controls
+  document.getElementById('viewAllBtn')?.addEventListener('click', () => openAllProductsPage(true));
+  document.getElementById('backFromAllBtn')?.addEventListener('click', () => {
+    closeProductModal(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('allSearchInput')?.addEventListener('input', e => {
+    allSearchQuery = e.target.value;
+    renderAllProductsGrid();
+  });
+  document.getElementById('allPriceFilter')?.addEventListener('change', e => {
+    allActivePriceFilter = e.target.value;
+    renderAllProductsGrid();
+  });
+  document.getElementById('allSortSelect')?.addEventListener('change', e => {
+    allSortMode = e.target.value;
+    renderAllProductsGrid();
+  });
+
+  // Re-evaluate mobile 5-card limit on resize
+  window.addEventListener('resize', () => {
+    if (document.getElementById('catalog').style.display !== 'none') {
+      renderProducts();
+    }
   });
 
   // Back to Storefront button
