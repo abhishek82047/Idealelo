@@ -120,18 +120,14 @@ export function verifyAccessToken(productId, token) {
 }
 
 /**
- * Sends a properly drafted HTML + plain-text email.
- * Priority: Brevo Transactional API -> Resend API -> Google Apps Script -> Gmail SMTP.
+ * Sends a properly drafted HTML + plain-text email via Google Apps Script or Gmail SMTP.
  */
 export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, paymentId, siteOrigin }) {
   const gmailUser = (process.env.GMAIL_USER || '').trim();
   const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
   const appsScriptUrl = (process.env.GMAIL_APPS_SCRIPT_URL || '').trim();
-  const brevoApiKey = (process.env.BREVO_API_KEY || '').trim();
-  const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
-  const senderEmail = (process.env.SENDER_EMAIL || gmailUser || 'noreply@idealelo.in').trim();
 
-  if (!buyerEmail || (!brevoApiKey && !resendApiKey && !appsScriptUrl && (!gmailUser || !gmailPass))) {
+  if (!buyerEmail || (!appsScriptUrl && (!gmailUser || !gmailPass))) {
     return false;
   }
 
@@ -192,50 +188,6 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
   `;
 
   try {
-    // 1. Brevo Transactional API (Best free Inbox deliverability with any verified Gmail)
-    if (brevoApiKey) {
-      const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-          'api-key': brevoApiKey,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          sender: { name: 'Idea Lelo Store', email: senderEmail },
-          to: [{ email: buyerEmail, name: safeName }],
-          replyTo: { email: senderEmail, name: 'Idea Lelo Store' },
-          subject,
-          textContent: textBody,
-          htmlContent: htmlBody
-        })
-      });
-      if (brevoRes.ok) return true;
-      console.warn('Brevo API failed:', brevoRes.status, await brevoRes.text());
-    }
-
-    // 2. Resend Transactional API
-    if (resendApiKey) {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: `Idea Lelo Store <${senderEmail}>`,
-          to: [buyerEmail],
-          reply_to: senderEmail,
-          subject,
-          text: textBody,
-          html: htmlBody
-        })
-      });
-      if (resendRes.ok) return true;
-      console.warn('Resend API failed:', resendRes.status, await resendRes.text());
-    }
-
-    // 3. Google Apps Script
     if (appsScriptUrl) {
       const gasRes = await fetch(appsScriptUrl, {
         method: 'POST',
@@ -249,7 +201,6 @@ export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, pay
       }
     }
 
-    // 4. Gmail SMTP Fallback
     if (gmailUser && gmailPass) {
       const transporter = getTransporter(gmailUser, gmailPass);
       await transporter.sendMail({
