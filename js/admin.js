@@ -33,7 +33,7 @@ function initAdminThemeToggle() {
   if (!btn) return;
 
   const applyNextTheme = () => {
-    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
     const next = cur === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('idealelo_theme', next);

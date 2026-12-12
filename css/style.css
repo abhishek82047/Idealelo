@@ -134,7 +134,7 @@ body::after {
   transform-origin: bottom center;
   opacity: 0.85;
   pointer-events: none;
-  animation: gridDrift 8s linear infinite;
+  animation: gridDrift 3.5s linear infinite;
 }
 
 @keyframes gridDrift {

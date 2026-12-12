@@ -35,13 +35,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function initThemeToggle() {
   const updateUI = () => {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
     const mobBtn = document.getElementById('mobileThemeBtn');
     if (mobBtn) mobBtn.textContent = current === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode';
   };
 
   const applyNextTheme = () => {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
     const next = current === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('idealelo_theme', next);
