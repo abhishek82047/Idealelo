@@ -549,12 +549,15 @@ function openProductModal(productId) {
 
   currentModalProduct = p;
   activeAppliedCoupon = null;
+  stopCouponTimer();
   const cInput = document.getElementById('couponCodeInput');
   const cMsg = document.getElementById('couponStatusMsg');
   const cRem = document.getElementById('removeCouponBtn');
   const cApp = document.getElementById('applyCouponBtn');
+  const cTimer = document.getElementById('couponTimerBar');
   if (cInput) { cInput.value = ''; cInput.disabled = false; }
   if (cMsg) { cMsg.style.display = 'none'; cMsg.textContent = ''; }
+  if (cTimer) { cTimer.style.display = 'none'; cTimer.textContent = ''; cTimer.classList.remove('expired'); }
   if (cRem) cRem.style.display = 'none';
   if (cApp) cApp.style.display = 'inline-flex';
   document.getElementById('couponRedeemBox')?.classList.remove('applied-glow');
@@ -1182,8 +1185,9 @@ function bindEvents() {
       msgEl.style.color = '#4ade80';
       msgEl.textContent = `✓ Coupon ${data.code} applied! You saved ₹${data.discountAmount}.`;
       updateProductPricingUI(currentModalProduct);
+      startCouponTimer(currentModalProduct.id, data.code);
       triggerCouponSuccessEffect();
-      showToast(`🎉 Coupon applied! Saved ₹${data.discountAmount}`);
+      showToast(`🎉 Coupon applied! Valid for 5 minutes — Saved ₹${data.discountAmount}`);
     } catch {
       msgEl.style.display = 'block';
       msgEl.style.color = '#f87171';
@@ -1196,19 +1200,85 @@ function bindEvents() {
 
   document.getElementById('removeCouponBtn')?.addEventListener('click', () => {
     activeAppliedCoupon = null;
+    stopCouponTimer();
     const input = document.getElementById('couponCodeInput');
     const msgEl = document.getElementById('couponStatusMsg');
     const applyBtn = document.getElementById('applyCouponBtn');
     const remBtn = document.getElementById('removeCouponBtn');
+    const timerBar = document.getElementById('couponTimerBar');
     document.getElementById('couponRedeemBox')?.classList.remove('applied-glow');
     document.getElementById('modalPurchaseBar')?.classList.remove('applied-glow');
     if (input) { input.value = ''; input.disabled = false; }
     if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
+    if (timerBar) { timerBar.style.display = 'none'; timerBar.textContent = ''; timerBar.classList.remove('expired'); }
     if (applyBtn) applyBtn.style.display = 'inline-flex';
     if (remBtn) remBtn.style.display = 'none';
     if (currentModalProduct) updateProductPricingUI(currentModalProduct);
     showToast('Coupon removed.');
   });
+
+let couponTimerInterval = null;
+
+function stopCouponTimer() {
+  if (couponTimerInterval) {
+    clearInterval(couponTimerInterval);
+    couponTimerInterval = null;
+  }
+}
+
+function startCouponTimer(productId, code) {
+  stopCouponTimer();
+  const timerBar = document.getElementById('couponTimerBar');
+  if (!timerBar) return;
+
+  const storageKey = `idealelo_coupon_exp_${productId}_${code}`;
+  let expiresAt = Number(localStorage.getItem(storageKey) || 0);
+  const now = Date.now();
+  // Start a fresh 5-minute timer if none active (or if previously expired & re-applied)
+  if (!expiresAt || expiresAt <= now) {
+    expiresAt = now + 5 * 60 * 1000;
+    localStorage.setItem(storageKey, String(expiresAt));
+  }
+
+  timerBar.classList.remove('expired');
+  timerBar.style.display = 'flex';
+
+  const tick = () => {
+    const remainingMs = expiresAt - Date.now();
+    if (remainingMs <= 0) {
+      stopCouponTimer();
+      localStorage.removeItem(storageKey);
+      activeAppliedCoupon = null;
+
+      const input = document.getElementById('couponCodeInput');
+      const applyBtn = document.getElementById('applyCouponBtn');
+      const remBtn = document.getElementById('removeCouponBtn');
+      const msgEl = document.getElementById('couponStatusMsg');
+      document.getElementById('couponRedeemBox')?.classList.remove('applied-glow');
+      document.getElementById('modalPurchaseBar')?.classList.remove('applied-glow');
+      if (input) { input.disabled = false; }
+      if (applyBtn) applyBtn.style.display = 'inline-flex';
+      if (remBtn) remBtn.style.display = 'none';
+      if (msgEl) { msgEl.style.display = 'none'; }
+
+      timerBar.classList.add('expired');
+      timerBar.innerHTML = `<span>⚠ Limited Time Over</span><span>00:00</span>`;
+      if (currentModalProduct && currentModalProduct.id === productId) {
+        updateProductPricingUI(currentModalProduct);
+      }
+      showToast('Limited Time Over! Coupon 5-minute window expired.');
+      return;
+    }
+
+    const totalSec = Math.ceil(remainingMs / 1000);
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    timerBar.innerHTML = `<span>⏳ Limited Time Offer</span><span>${mins}:${secs}</span>`;
+  };
+
+  tick();
+  couponTimerInterval = setInterval(tick, 1000);
+}
 
 function triggerCouponSuccessEffect() {
   const cBox = document.getElementById('couponRedeemBox');
