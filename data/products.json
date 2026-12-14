@@ -98,15 +98,5 @@
       "active": true
     }
   ],
-  "coupons": [
-    {
-      "code": "QMRR-SSEL-MHKU",
-      "type": "percent",
-      "value": 20,
-      "startDate": "2026-12-14",
-      "expiryDate": "2027-01-13",
-      "active": true,
-      "createdAt": "2026-12-14T12:00:05.253Z"
-    }
-  ]
+  "coupons": []
 }
