@@ -820,11 +820,27 @@ body::after {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .coupon-input-row input {
+  flex: 1 1 180px;
+  min-width: 0;
   padding: 0.55rem 0.8rem;
   font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .coupon-redeem-box {
+    padding: 0.75rem;
+  }
+  .coupon-input-row button {
+    width: 100%;
+    justify-content: center;
+  }
+  .panel-card {
+    padding: 1.1rem;
+  }
 }
 
 .coupon-redeem-box.applied-glow,
@@ -1447,11 +1463,16 @@ body::after {
   align-items: start;
 }
 
+.admin-grid-2 > * {
+  min-width: 0;
+}
+
 .panel-card {
   background: var(--surface);
   border: 1px solid var(--glass-b);
   border-radius: 16px;
   padding: 1.6rem;
+  min-width: 0;
 }
 
 .panel-card h3 {
