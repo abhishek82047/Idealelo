@@ -8,6 +8,7 @@ let activeCategory = 'All';
 let activePriceFilter = 'all';
 let searchQuery = '';
 let currentModalProduct = null;
+let activeAppliedCoupon = null;
 let savedHomeScrollY = 0;
 let savedAllScrollY = 0;
 let productOpenedFrom = 'home';
@@ -547,6 +548,15 @@ function openProductModal(productId) {
   }
 
   currentModalProduct = p;
+  activeAppliedCoupon = null;
+  const cInput = document.getElementById('couponCodeInput');
+  const cMsg = document.getElementById('couponStatusMsg');
+  const cRem = document.getElementById('removeCouponBtn');
+  const cApp = document.getElementById('applyCouponBtn');
+  if (cInput) { cInput.value = ''; cInput.disabled = false; }
+  if (cMsg) { cMsg.style.display = 'none'; cMsg.textContent = ''; }
+  if (cRem) cRem.style.display = 'none';
+  if (cApp) cApp.style.display = 'inline-flex';
 
   // Update URL hash so browser Back button works naturally
   const targetHash = `#product=${encodeURIComponent(p.id)}`;
@@ -597,61 +607,8 @@ function openProductModal(productId) {
   const feats = Array.isArray(p.features) ? p.features : [];
   featWrap.innerHTML = feats.map(f => `<span class="feature-chip">✦ ${escapeHtml(f)}</span>`).join('');
 
-  // Price block
-  const priceWrap = document.getElementById('modalPriceBlock');
-  priceWrap.innerHTML = isFree
-    ? `<span class="price-sale free">FREE</span>${mrp > 0 ? `<span class="price-mrp">₹${mrp}</span>` : ''}`
-    : `<span class="price-sale">₹${sale}</span>${mrp > sale ? `<span class="price-mrp">₹${mrp}</span>` : ''}`;
-
-  // Actions & Unlocked state
-  const actionWrap = document.getElementById('modalActionWrap');
-  const unlockedBanner = document.getElementById('modalUnlockedBanner');
-  const downloadList = document.getElementById('modalDownloadList');
-  const paymentRef = document.getElementById('modalPaymentRef');
-
-  const links = getProductDownloadLinks(p);
-  const alreadyUnlocked = StoreEngine.isUnlocked(p.id);
-  const count = p.linkCount || links.length;
-  const linkHint = count > 1 ? ` (${count} Links)` : '';
-
-  const jumpText = document.getElementById('jumpToDownloadText');
-  const mqbPrice = document.getElementById('mqbPriceText');
-  if (mqbPrice) {
-    mqbPrice.textContent = isFree ? 'FREE' : `₹${sale}`;
-    mqbPrice.className = isFree ? 'mqb-price free' : 'mqb-price';
-  }
-  if (jumpText) {
-    if (alreadyUnlocked) {
-      jumpText.textContent = '✓ Download Files';
-    } else if (isFree) {
-      jumpText.textContent = 'Get Free Download';
-    } else {
-      jumpText.textContent = `Buy & Download`;
-    }
-  }
-
-  if (alreadyUnlocked) {
-    unlockedBanner.style.display = 'flex';
-    paymentRef.textContent = isFree ? 'Free asset unlocked on this device.' : 'Purchased & unlocked on this device.';
-    downloadList.innerHTML = buildDownloadButtonsHtml(links, p.id, isFree);
-    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${links.length} LINK${links.length > 1 ? 'S' : ''})</span>`;
-  } else if (isFree) {
-    unlockedBanner.style.display = 'none';
-    actionWrap.innerHTML = `
-      <button type="button" class="btn-primary" id="freeClaimBtn" style="background:linear-gradient(135deg,#16a34a,#22c55e);">
-        Get Free Download${linkHint}
-      </button>
-    `;
-    document.getElementById('freeClaimBtn').addEventListener('click', () => startFreeClaim(p));
-  } else {
-    unlockedBanner.style.display = 'none';
-    actionWrap.innerHTML = `
-      <button type="button" class="btn-primary" id="razorpayPayBtn">
-        Pay ₹${sale} via Razorpay${linkHint}
-      </button>
-    `;
-    document.getElementById('razorpayPayBtn').addEventListener('click', () => startRazorpayCheckout(p));
-  }
+  // Price & Purchase Actions (supports live coupon discount)
+  updateProductPricingUI(p);
 
   // Switch to Full-Page Product View
   document.getElementById('heroSection').style.display = 'none';
@@ -664,6 +621,74 @@ function openProductModal(productId) {
   replayPageAnim(prodView);
   renderRecommendedProducts(p);
   scrollToTopInstant();
+}
+
+function updateProductPricingUI(p) {
+  const mrp = Number(p.mrp) || 0;
+  const baseSale = Number(p.salePrice) || 0;
+  const finalSale = activeAppliedCoupon ? Number(activeAppliedCoupon.finalPrice) : baseSale;
+  const isBaseFree = baseSale <= 0;
+  const isFinalFree = finalSale <= 0;
+
+  const priceWrap = document.getElementById('modalPriceBlock');
+  const strikeRef = activeAppliedCoupon ? baseSale : mrp;
+  priceWrap.innerHTML = isFinalFree
+    ? `<span class="price-sale free">FREE</span>${strikeRef > 0 ? `<span class="price-mrp">₹${strikeRef}</span>` : ''}`
+    : `<span class="price-sale">₹${finalSale}</span>${strikeRef > finalSale ? `<span class="price-mrp">₹${strikeRef}</span>` : ''}`;
+
+  const actionWrap = document.getElementById('modalActionWrap');
+  const unlockedBanner = document.getElementById('modalUnlockedBanner');
+  const downloadList = document.getElementById('modalDownloadList');
+  const paymentRef = document.getElementById('modalPaymentRef');
+  const couponBox = document.getElementById('couponRedeemBox');
+
+  const links = getProductDownloadLinks(p);
+  const alreadyUnlocked = StoreEngine.isUnlocked(p.id);
+  const count = p.linkCount || links.length;
+  const linkHint = count > 1 ? ` (${count} Links)` : '';
+
+  if (couponBox) {
+    couponBox.style.display = (!alreadyUnlocked && !isBaseFree) ? 'block' : 'none';
+  }
+
+  const jumpText = document.getElementById('jumpToDownloadText');
+  const mqbPrice = document.getElementById('mqbPriceText');
+  if (mqbPrice) {
+    mqbPrice.textContent = isFinalFree ? 'FREE' : `₹${finalSale}`;
+    mqbPrice.className = isFinalFree ? 'mqb-price free' : 'mqb-price';
+  }
+  if (jumpText) {
+    if (alreadyUnlocked) {
+      jumpText.textContent = '✓ Download Files';
+    } else if (isFinalFree) {
+      jumpText.textContent = 'Get Free Download';
+    } else {
+      jumpText.textContent = `Buy & Download`;
+    }
+  }
+
+  if (alreadyUnlocked) {
+    unlockedBanner.style.display = 'flex';
+    paymentRef.textContent = isBaseFree ? 'Free asset unlocked on this device.' : 'Purchased & unlocked on this device.';
+    downloadList.innerHTML = buildDownloadButtonsHtml(links, p.id, isBaseFree);
+    actionWrap.innerHTML = `<span style="color:#4ade80;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.78rem;font-weight:700;">✓ UNLOCKED (${links.length} LINK${links.length > 1 ? 'S' : ''})</span>`;
+  } else if (isFinalFree) {
+    unlockedBanner.style.display = 'none';
+    actionWrap.innerHTML = `
+      <button type="button" class="btn-primary" id="freeClaimBtn" style="background:linear-gradient(135deg,#16a34a,#22c55e);">
+        ${activeAppliedCoupon ? 'Get Free Download (Coupon Applied)' : `Get Free Download${linkHint}`}
+      </button>
+    `;
+    document.getElementById('freeClaimBtn').addEventListener('click', () => startFreeClaim(p));
+  } else {
+    unlockedBanner.style.display = 'none';
+    actionWrap.innerHTML = `
+      <button type="button" class="btn-primary" id="razorpayPayBtn">
+        Pay ₹${finalSale} via Razorpay${linkHint}
+      </button>
+    `;
+    document.getElementById('razorpayPayBtn').addEventListener('click', () => startRazorpayCheckout(p));
+  }
 }
 
 function renderRecommendedProducts(currentProd) {
@@ -728,9 +753,10 @@ function openBuyerDetailsModal(product, isFree) {
   const savedBuyer = JSON.parse(localStorage.getItem('idealelo_buyer_info') || '{}');
   if (savedBuyer.name) document.getElementById('buyerNameInput').value = savedBuyer.name;
   if (savedBuyer.email) document.getElementById('buyerEmailInput').value = savedBuyer.email;
+  const finalSale = activeAppliedCoupon ? Number(activeAppliedCoupon.finalPrice) : (Number(product.salePrice) || 0);
   document.getElementById('confirmPayBtn').textContent = isFree
     ? 'Unlock Free Download ↗'
-    : `Proceed to Pay ₹${product.salePrice} ↗`;
+    : `Proceed to Pay ₹${finalSale} ↗`;
   document.getElementById('buyerCheckoutModal').classList.add('active');
 }
 
@@ -750,7 +776,12 @@ async function executeFreeClaim(product, buyerName, buyerEmail) {
       const res = await fetch('/api/free-claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId: product.id, buyerName, buyerEmail })
+        body: JSON.stringify({
+          productId: product.id,
+          buyerName,
+          buyerEmail,
+          couponCode: activeAppliedCoupon ? activeAppliedCoupon.code : ''
+        })
       });
       const data = await res.json();
       if (res.ok && data.unlocked) {
@@ -833,12 +864,15 @@ async function executeRazorpayCheckout(product, buyerName, buyerEmail) {
       const orderRes = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId: product.id })
+        body: JSON.stringify({
+          productId: product.id,
+          couponCode: activeAppliedCoupon ? activeAppliedCoupon.code : ''
+        })
       });
 
       if (orderRes.ok) {
         const orderData = await orderRes.json();
-        const expectedLocalPaise = Math.round((Number(product.salePrice) || 0) * 100);
+        const expectedLocalPaise = Math.round((activeAppliedCoupon ? Number(activeAppliedCoupon.finalPrice) : (Number(product.salePrice) || 0)) * 100);
         if (orderData.amount !== expectedLocalPaise) {
           showToast(`Note: Live server price is ₹${orderData.amount / 100}.`);
         }
@@ -974,8 +1008,9 @@ function resetPayBtn(product) {
   if (payBtn && product) {
     const count = product.linkCount || 1;
     const linkHint = count > 1 ? ` (${count} Links)` : '';
+    const finalSale = activeAppliedCoupon ? Number(activeAppliedCoupon.finalPrice) : (Number(product.salePrice) || 0);
     payBtn.disabled = false;
-    payBtn.textContent = `Pay ₹${product.salePrice} via Razorpay${linkHint}`;
+    payBtn.textContent = `Pay ₹${finalSale} via Razorpay${linkHint}`;
   }
 }
 
@@ -1104,6 +1139,70 @@ function bindEvents() {
     if (document.getElementById('catalog').style.display !== 'none') {
       renderProducts();
     }
+  });
+
+  // Coupon Apply & Remove
+  document.getElementById('applyCouponBtn')?.addEventListener('click', async () => {
+    if (!currentModalProduct) return;
+    const input = document.getElementById('couponCodeInput');
+    const msgEl = document.getElementById('couponStatusMsg');
+    const applyBtn = document.getElementById('applyCouponBtn');
+    const remBtn = document.getElementById('removeCouponBtn');
+    const code = (input?.value || '').trim().toUpperCase();
+    if (!code) {
+      showToast('Please enter a coupon code.');
+      return;
+    }
+
+    applyBtn.disabled = true;
+    applyBtn.textContent = 'Checking...';
+    try {
+      const res = await fetch('/api/apply-coupon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: currentModalProduct.id, code })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = data.error || 'Invalid or expired coupon.';
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Apply';
+        return;
+      }
+
+      activeAppliedCoupon = data;
+      input.disabled = true;
+      applyBtn.style.display = 'none';
+      remBtn.style.display = 'inline-flex';
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#4ade80';
+      msgEl.textContent = `✓ Coupon ${data.code} applied! You saved ₹${data.discountAmount}.`;
+      updateProductPricingUI(currentModalProduct);
+      showToast(`Coupon applied! Saved ₹${data.discountAmount}`);
+    } catch {
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'Could not verify coupon. Try again.';
+    } finally {
+      applyBtn.disabled = false;
+      applyBtn.textContent = 'Apply';
+    }
+  });
+
+  document.getElementById('removeCouponBtn')?.addEventListener('click', () => {
+    activeAppliedCoupon = null;
+    const input = document.getElementById('couponCodeInput');
+    const msgEl = document.getElementById('couponStatusMsg');
+    const applyBtn = document.getElementById('applyCouponBtn');
+    const remBtn = document.getElementById('removeCouponBtn');
+    if (input) { input.value = ''; input.disabled = false; }
+    if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
+    if (applyBtn) applyBtn.style.display = 'inline-flex';
+    if (remBtn) remBtn.style.display = 'none';
+    if (currentModalProduct) updateProductPricingUI(currentModalProduct);
+    showToast('Coupon removed.');
   });
 
   // Jump to Download / Price bar on Product Page

@@ -25,7 +25,8 @@ export default async function handler(req, res) {
       return res.status(200).json({
         settings,
         categories: data.categories || [],
-        products: data.products || []
+        products: data.products || [],
+        coupons: data.coupons || []
       });
     }
 

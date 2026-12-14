@@ -808,6 +808,25 @@ body::after {
   color: #16a34a;
 }
 
+.coupon-redeem-box {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  background: rgba(147, 51, 234, 0.06);
+  border: 1px dashed rgba(185, 70, 255, 0.4);
+  border-radius: 12px;
+}
+
+.coupon-input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.coupon-input-row input {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.85rem;
+}
+
 .product-card:hover {
   transform: translateY(-6px);
   border-color: var(--lemon);

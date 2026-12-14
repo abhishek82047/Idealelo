@@ -133,6 +133,38 @@ const StoreEngine = {
     this.saveLocal();
   },
 
+  getCoupons() {
+    if (!Array.isArray(this.data?.coupons)) {
+      if (this.data) this.data.coupons = [];
+    }
+    return this.data?.coupons || [];
+  },
+
+  upsertCoupon(coupon) {
+    if (!Array.isArray(this.data.coupons)) this.data.coupons = [];
+    const code = String(coupon.code || '').trim().toUpperCase();
+    const idx = this.data.coupons.findIndex(c => String(c.code || '').toUpperCase() === code);
+    if (idx >= 0) {
+      this.data.coupons[idx] = { ...this.data.coupons[idx], ...coupon, code };
+    } else {
+      this.data.coupons.unshift({ ...coupon, code, createdAt: new Date().toISOString() });
+    }
+    this.saveLocal();
+  },
+
+  deleteCoupon(code) {
+    if (!Array.isArray(this.data.coupons)) return;
+    const upper = String(code || '').toUpperCase();
+    this.data.coupons = this.data.coupons.filter(c => String(c.code || '').toUpperCase() !== upper);
+    this.saveLocal();
+  },
+
+  generateRedeemCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `${seg()}-${seg()}-${seg()}`;
+  },
+
   slugify(text) {
     return (text || 'product')
       .toLowerCase()

@@ -1,4 +1,4 @@
-import { loadCatalog, appendOrder, createAccessToken, sendCleanAccessEmail } from './_catalog.js';
+import { loadCatalog, appendOrder, createAccessToken, sendCleanAccessEmail, validateCoupon } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { productId, buyerName, buyerEmail } = req.body || {};
+    const { productId, buyerName, buyerEmail, couponCode } = req.body || {};
     if (!productId || !buyerName || !buyerEmail) {
       return res.status(400).json({ error: 'Name and email are required.' });
     }
@@ -17,8 +17,16 @@ export default async function handler(req, res) {
       return res.status(404).json({ error: 'Product not found' });
     }
 
-    if ((Number(product.salePrice) || 0) > 0) {
-      return res.status(403).json({ error: 'This is a paid product.' });
+    let finalPrice = Number(product.salePrice) || 0;
+    if (finalPrice > 0) {
+      if (!couponCode) {
+        return res.status(403).json({ error: 'This is a paid product.' });
+      }
+      const check = validateCoupon(data, couponCode, finalPrice);
+      if (!check.valid || check.finalPrice > 0) {
+        return res.status(403).json({ error: check.error || 'Coupon does not cover full price.' });
+      }
+      finalPrice = 0;
     }
 
     const links = Array.isArray(product.downloadLinks) && product.downloadLinks.length > 0

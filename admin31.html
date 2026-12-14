@@ -84,6 +84,7 @@
     <div class="admin-tabs">
       <button type="button" class="admin-tab active" data-tab="products">Products &amp; Badges</button>
       <button type="button" class="admin-tab" data-tab="categories">Categories</button>
+      <button type="button" class="admin-tab" data-tab="coupons">Coupons</button>
       <button type="button" class="admin-tab" data-tab="payments">All Payments</button>
       <button type="button" class="admin-tab" data-tab="settings">Razorpay &amp; Settings</button>
       <button type="button" class="admin-tab" data-tab="gmail">Gmail &amp; 1:1 Call Setup</button>
@@ -256,6 +257,80 @@
         <div class="panel-card">
           <h3>Active Categories</h3>
           <div id="adminCategoriesList" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: COUPONS GENERATOR & MANAGER -->
+    <section id="tab-coupons" class="tab-pane" style="display:none;">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3>Create Redeem Coupon Code</h3>
+          <form id="couponForm" class="form-grid">
+            <div class="form-group full">
+              <label for="couponCode">Coupon Code (Google Play Redeem Style) *</label>
+              <div style="display:flex;gap:0.55rem;">
+                <input type="text" id="couponCode" class="form-control" style="text-transform:uppercase;font-family:monospace;font-weight:700;letter-spacing:0.08em;" placeholder="XXXX-XXXX-XXXX" required>
+                <button type="button" class="btn-outline btn-sm" id="genCouponCodeBtn" style="white-space:nowrap;">🎲 Generate</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="couponType">Discount Type *</label>
+              <select id="couponType" class="form-control">
+                <option value="percent">Percentage (% OFF)</option>
+                <option value="flat">Flat Discount (₹ OFF)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="couponValue">Discount Value *</label>
+              <input type="number" id="couponValue" class="form-control" min="1" value="20" required>
+            </div>
+
+            <div class="form-group">
+              <label for="couponStartDate">Start Date *</label>
+              <input type="date" id="couponStartDate" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label for="couponExpiryDate">Expiry Date *</label>
+              <input type="date" id="couponExpiryDate" class="form-control" required>
+            </div>
+
+            <div class="form-group full" style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-b);padding:0.7rem 0.95rem;border-radius:10px;flex-direction:row;align-items:center;justify-content:space-between;">
+              <div>
+                <label for="couponActiveToggle" style="display:block;margin-bottom:0.1rem;">Coupon Status</label>
+                <span style="font-size:0.78rem;color:var(--muted);">Active coupons can be redeemed on Storefront</span>
+              </div>
+              <label class="status-switch">
+                <input type="checkbox" id="couponActiveToggle" checked>
+                <span class="status-slider"></span>
+              </label>
+            </div>
+
+            <div class="form-group full">
+              <button type="submit" class="btn-primary" id="saveCouponBtn">Save &amp; Activate Coupon</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3>Active &amp; Scheduled Coupons</h3>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Discount</th>
+                  <th>Validity</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminCouponsTbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

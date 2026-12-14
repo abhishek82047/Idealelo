@@ -92,11 +92,106 @@ function showAdminWorkspace() {
   populateCategorySelect();
   renderAdminProducts();
   renderAdminCategories();
+  initCouponDefaults();
+  renderAdminCoupons();
   populateSettingsForm();
   populateGithubForm();
   renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
   updateLivePreview();
   loadAdminOrders();
+}
+
+function initCouponDefaults() {
+  const codeInput = document.getElementById('couponCode');
+  const startInput = document.getElementById('couponStartDate');
+  const expInput = document.getElementById('couponExpiryDate');
+  if (codeInput && !codeInput.value) {
+    codeInput.value = StoreEngine.generateRedeemCode();
+  }
+  const today = new Date();
+  const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+  if (startInput && !startInput.value) startInput.value = today.toISOString().slice(0, 10);
+  if (expInput && !expInput.value) expInput.value = nextMonth.toISOString().slice(0, 10);
+}
+
+function renderAdminCoupons() {
+  const tbody = document.getElementById('adminCouponsTbody');
+  if (!tbody) return;
+  const coupons = StoreEngine.getCoupons();
+  if (coupons.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">No coupons created yet. Generate your first redeem code!</td></tr>`;
+    return;
+  }
+
+  const todayStr = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  tbody.innerHTML = coupons.map(c => {
+    const isActive = c.active !== false;
+    let statusLabel = 'Active';
+    let statusColor = '#4ade80';
+    if (!isActive) {
+      statusLabel = 'Disabled';
+      statusColor = 'var(--muted)';
+    } else if (c.startDate && todayStr < c.startDate) {
+      statusLabel = 'Scheduled';
+      statusColor = '#fde047';
+    } else if (c.expiryDate && todayStr > c.expiryDate) {
+      statusLabel = 'Expired';
+      statusColor = '#f87171';
+    }
+
+    const discText = c.type === 'flat' ? `₹${c.value} OFF` : `${c.value}% OFF`;
+    return `
+      <tr>
+        <td>
+          <strong style="font-family:monospace;font-size:0.88rem;color:var(--lemon);letter-spacing:0.06em;">${escapeHtml(c.code)}</strong>
+        </td>
+        <td><strong>${discText}</strong></td>
+        <td style="font-size:0.76rem;color:var(--muted);">${escapeHtml(c.startDate || '-')} → ${escapeHtml(c.expiryDate || '-')}</td>
+        <td>
+          <label class="status-switch-wrap">
+            <span class="status-switch">
+              <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleCouponActive('${escapeAttr(c.code)}', this.checked)">
+              <span class="status-slider"></span>
+            </span>
+            <span style="font-size:0.74rem;font-weight:700;color:${statusColor};">${statusLabel}</span>
+          </label>
+        </td>
+        <td>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" class="btn-outline btn-sm" onclick="copyCouponCode('${escapeAttr(c.code)}')">Copy</button>
+            <button type="button" class="btn-outline btn-sm btn-danger" onclick="removeCoupon('${escapeAttr(c.code)}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function toggleCouponActive(code, isActive) {
+  const coupon = StoreEngine.getCoupons().find(c => c.code === code);
+  if (!coupon) return;
+  StoreEngine.upsertCoupon({ ...coupon, active: isActive });
+  renderAdminCoupons();
+  const res = await StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
+  showToast(res?.synced ? `Coupon ${code} ${isActive ? 'activated' : 'disabled'}!` : 'Updated locally only.');
+}
+
+async function removeCoupon(code) {
+  if (!confirm(`Delete coupon "${code}"?`)) return;
+  StoreEngine.deleteCoupon(code);
+  renderAdminCoupons();
+  const res = await StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
+  showToast(res?.synced ? 'Coupon deleted & live!' : 'Deleted locally only.');
+}
+
+async function copyCouponCode(code) {
+  try {
+    await navigator.clipboard.writeText(code);
+    showToast(`Copied ${code}!`);
+  } catch {
+    prompt('Copy coupon code:', code);
+  }
 }
 
 let cachedOrders = [];
@@ -691,6 +786,39 @@ function bindAdminEvents() {
     StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').then(res => {
       showToast(res?.synced ? 'Settings saved & synced live!' : 'Settings saved locally.');
     });
+  });
+
+  // Coupon Generator & Form Submit
+  document.getElementById('genCouponCodeBtn')?.addEventListener('click', () => {
+    document.getElementById('couponCode').value = StoreEngine.generateRedeemCode();
+  });
+
+  document.getElementById('couponForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const code = document.getElementById('couponCode').value.trim().toUpperCase();
+    const type = document.getElementById('couponType').value;
+    const value = Number(document.getElementById('couponValue').value) || 0;
+    const startDate = document.getElementById('couponStartDate').value;
+    const expiryDate = document.getElementById('couponExpiryDate').value;
+    const active = document.getElementById('couponActiveToggle')?.checked !== false;
+
+    if (!code || value <= 0) {
+      showToast('Enter a valid code and discount value.');
+      return;
+    }
+
+    const btn = document.getElementById('saveCouponBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving Live...';
+
+    StoreEngine.upsertCoupon({ code, type, value, startDate, expiryDate, active });
+    renderAdminCoupons();
+    document.getElementById('couponCode').value = StoreEngine.generateRedeemCode();
+
+    const res = await StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
+    btn.disabled = false;
+    btn.textContent = 'Save & Activate Coupon';
+    showToast(res?.synced ? `Coupon ${code} is Live! ✓` : (res?.error || 'Saved locally only.'));
   });
 
   // Gmail Settings save

@@ -292,6 +292,16 @@
         <p class="modal-desc" id="modalDesc"></p>
         <div class="modal-features" id="modalFeatures"></div>
 
+        <!-- Coupon Redeem Box (Paid unlocked-pending products) -->
+        <div class="coupon-redeem-box" id="couponRedeemBox" style="display:none;">
+          <div class="coupon-input-row">
+            <input type="text" id="couponCodeInput" class="form-control" style="text-transform:uppercase;font-family:monospace;font-weight:700;letter-spacing:0.06em;" placeholder="Have a redeem code? (e.g. XXXX-XXXX-XXXX)" autocomplete="off">
+            <button type="button" class="btn-outline btn-sm" id="applyCouponBtn" style="white-space:nowrap;">Apply</button>
+            <button type="button" class="btn-outline btn-sm btn-danger" id="removeCouponBtn" style="display:none;white-space:nowrap;">Remove</button>
+          </div>
+          <div id="couponStatusMsg" style="font-size:0.78rem;margin-top:0.45rem;display:none;"></div>
+        </div>
+
         <div class="modal-purchase-bar" id="modalPurchaseBar">
           <div>
             <div style="font-size:0.7rem;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Price</div>

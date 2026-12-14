@@ -140,6 +140,57 @@ export function verifyAccessToken(productId, token) {
 }
 
 /**
+ * Validates a coupon code against catalog.coupons (active, startDate, expiryDate)
+ * and computes the discounted finalPrice.
+ */
+export function validateCoupon(catalog, rawCode, salePrice) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return { valid: false, error: 'Please enter a coupon code.' };
+
+  const coupons = Array.isArray(catalog?.coupons) ? catalog.coupons : [];
+  const coupon = coupons.find(c => String(c.code || '').trim().toUpperCase() === code);
+
+  if (!coupon) {
+    return { valid: false, error: 'Invalid coupon code.' };
+  }
+  if (coupon.active === false) {
+    return { valid: false, error: 'This coupon is currently inactive.' };
+  }
+
+  const now = new Date();
+  // Compare using YYYY-MM-DD in IST (+05:30) or UTC cleanly
+  const todayStr = new Date(now.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  if (coupon.startDate && todayStr < coupon.startDate) {
+    return { valid: false, error: `Coupon starts on ${coupon.startDate}.` };
+  }
+  if (coupon.expiryDate && todayStr > coupon.expiryDate) {
+    return { valid: false, error: 'This coupon has expired.' };
+  }
+
+  const base = Number(salePrice) || 0;
+  const val = Number(coupon.value) || 0;
+  let discountAmount = 0;
+
+  if (coupon.type === 'flat') {
+    discountAmount = Math.min(base, Math.max(0, Math.round(val)));
+  } else {
+    // percentage
+    discountAmount = Math.min(base, Math.round((base * Math.min(100, Math.max(0, val))) / 100));
+  }
+
+  const finalPrice = Math.max(0, base - discountAmount);
+  return {
+    valid: true,
+    code,
+    type: coupon.type || 'percent',
+    value: val,
+    discountAmount,
+    finalPrice
+  };
+}
+
+/**
  * Sends a clean HTML + plain-text email directly via Gmail SMTP (nodemailer).
  */
 export async function sendCleanAccessEmail({ buyerName, buyerEmail, product, paymentId }) {

@@ -1,4 +1,4 @@
-import { loadCatalog } from './_catalog.js';
+import { loadCatalog, validateCoupon } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { productId } = req.body || {};
+    const { productId, couponCode } = req.body || {};
     if (!productId) {
       return res.status(400).json({ error: 'Missing productId' });
     }
@@ -18,9 +18,20 @@ export default async function handler(req, res) {
       return res.status(404).json({ error: 'Product not found' });
     }
 
-    const salePrice = Number(product.salePrice) || 0;
-    if (salePrice <= 0) {
+    let finalPrice = Number(product.salePrice) || 0;
+    if (finalPrice <= 0) {
       return res.status(400).json({ error: 'This product is free, no payment required.' });
+    }
+
+    if (couponCode) {
+      const check = validateCoupon(data, couponCode, finalPrice);
+      if (!check.valid) {
+        return res.status(400).json({ error: check.error });
+      }
+      finalPrice = check.finalPrice;
+      if (finalPrice <= 0) {
+        return res.status(400).json({ error: '100% discount coupon applied — use free claim.' });
+      }
     }
 
     const keyId = (process.env.RAZORPAY_KEY_ID || data.settings?.razorpayKeyId || '').trim();
@@ -32,7 +43,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const amountPaise = Math.round(salePrice * 100);
+    const amountPaise = Math.round(finalPrice * 100);
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
     const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
