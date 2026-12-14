@@ -29,7 +29,7 @@
         }
       ],
       "mrp": 699,
-      "salePrice": 0,
+      "salePrice": 10,
       "badgeText": "EP 15 • FREE",
       "badgeColor": "#d946ef",
       "badgeShape": "chamfer",
@@ -97,5 +97,6 @@
       "createdAt": "2026-12-14T06:16:09.031Z",
       "active": true
     }
-  ]
+  ],
+  "coupons": []
 }
