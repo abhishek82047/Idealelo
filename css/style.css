@@ -985,6 +985,10 @@ body::after {
 /* ==========================================================================
    FULL-PAGE PRODUCT DETAIL VIEW
    ========================================================================== */
+.page-enter-anim {
+  animation: fadePageIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .product-page-view {
   position: relative;
   z-index: 2;
@@ -1117,7 +1121,11 @@ body::after {
 }
 
 @media (max-width: 900px) {
-  .product-page-view {
+  .page-enter-anim {
+  animation: fadePageIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.product-page-view {
     padding: 5.5rem 1.2rem 3.5rem;
   }
   .product-page-grid {

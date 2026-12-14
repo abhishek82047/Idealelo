@@ -467,6 +467,7 @@ function buildProductCardHtml(p) {
 
 async function replayPageAnim(el) {
   if (!el) return;
+  el.classList.add('page-enter-anim');
   el.style.animation = 'none';
   void el.offsetWidth;
   el.style.animation = '';
@@ -983,13 +984,17 @@ function closeProductModal(updateHistory = true) {
   if (pageView) pageView.style.display = 'none';
   if (allView) allView.style.display = 'none';
   const hero = document.getElementById('heroSection');
+  const marquee = document.getElementById('marqueeStrip');
   const cat = document.getElementById('catalog');
+  const how = document.getElementById('how-it-works');
   hero.style.display = '';
-  document.getElementById('marqueeStrip').style.display = '';
+  marquee.style.display = '';
   cat.style.display = '';
-  document.getElementById('how-it-works').style.display = '';
+  how.style.display = '';
   replayPageAnim(hero);
+  replayPageAnim(marquee);
   replayPageAnim(cat);
+  replayPageAnim(how);
   currentModalProduct = null;
 
   if (updateHistory && (window.location.hash.startsWith('#product=') || window.location.hash === '#all-products')) {
