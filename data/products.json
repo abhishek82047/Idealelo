@@ -29,11 +29,11 @@
         }
       ],
       "mrp": 699,
-      "salePrice": 50,
+      "salePrice": 0,
       "badgeText": "EP 15 • FREE",
       "badgeColor": "#d946ef",
       "badgeShape": "chamfer",
-      "active": true,
+      "active": false,
       "features": [
         "AI Prompt Pack",
         "Print Specs",
