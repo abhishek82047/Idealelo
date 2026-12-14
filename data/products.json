@@ -84,7 +84,7 @@
       ],
       "mrp": 499,
       "salePrice": 0,
-      "badgeText": "New",
+      "badgeText": "New EP 13 • FREE",
       "badgeColor": "#ef4444",
       "badgeShape": "ribbon",
       "features": [
@@ -94,7 +94,8 @@
         "Pitch Script",
         "Instant Access"
       ],
-      "createdAt": "2026-12-14T06:16:09.031Z"
+      "createdAt": "2026-12-14T06:16:09.031Z",
+      "active": true
     }
   ]
 }
