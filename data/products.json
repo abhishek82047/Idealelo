@@ -57,7 +57,7 @@
       ],
       "mrp": 499,
       "salePrice": 0,
-      "badgeText": "New EP 14 • FREE",
+      "badgeText": "EP 14 • FREE",
       "badgeColor": "#a855f7",
       "badgeShape": "ribbon",
       "features": [
@@ -66,7 +66,8 @@
         "WhatsApp Pitch",
         "20-Gym Math"
       ],
-      "createdAt": "2026-12-14T06:59:22.385Z"
+      "createdAt": "2026-12-14T06:59:22.385Z",
+      "active": true
     },
     {
       "id": "smart-clinic-booking-system-business-starter-kit-dfxf",
