@@ -2185,9 +2185,63 @@ footer {
   right: 1px;
 }
 
-/* ==========================================================================
-   AI FAQ & PRODUCT ASSISTANT BOT
-   ========================================================================== */
+.status-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.status-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 25px;
+  flex-shrink: 0;
+}
+
+.status-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.status-slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--glass-b);
+  border-radius: 999px;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.status-slider::before {
+  content: '';
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s;
+}
+
+.status-switch input:checked + .status-slider {
+  background: rgba(34, 197, 94, 0.25);
+  border-color: #22c55e;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+}
+
+.status-switch input:checked + .status-slider::before {
+  transform: translateX(21px);
+  background: #4ade80;
+}
+
+[data-theme="light"] .status-slider {
+  background: rgba(19, 11, 41, 0.14);
+}
 .ai-bot-fab {
   display: none !important;
   position: fixed;

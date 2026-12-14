@@ -29,7 +29,9 @@ export default async function handler(req, res) {
       });
     }
 
-    const sanitizedProducts = (data.products || []).map(p => {
+    const sanitizedProducts = (data.products || [])
+      .filter(p => p.active !== false)
+      .map(p => {
       const links = Array.isArray(p.downloadLinks) && p.downloadLinks.length > 0
         ? p.downloadLinks
         : (p.downloadUrl ? [{ label: 'Download Now', url: p.downloadUrl }] : []);

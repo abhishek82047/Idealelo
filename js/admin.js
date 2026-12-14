@@ -320,7 +320,7 @@ function renderAdminProducts() {
   const tbody = document.getElementById('adminProductsTbody');
 
   if (products.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">No products yet. Add your first digital asset above!</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">No products yet. Add your first digital asset above!</td></tr>`;
     return;
   }
 
@@ -328,13 +328,14 @@ function renderAdminProducts() {
     const sale = Number(p.salePrice) || 0;
     const mrp = Number(p.mrp) || 0;
     const disc = StoreEngine.calcDiscountPercent(mrp, sale);
+    const isActive = p.active !== false;
     const badgeTxt = (p.badgeText || '').trim();
     const badgePreview = badgeTxt
       ? `<span class="badge-custom badge-shape-${p.badgeShape || 'pill'}" style="position:static;display:inline-block;background:${escapeAttr(p.badgeColor || '#f97316')};color:${StoreEngine.getContrastColor(p.badgeColor || '#f97316')};">${escapeHtml(badgeTxt)}</span>`
       : `<span style="color:var(--muted);font-size:0.78rem;">Hidden (blank)</span>`;
 
     return `
-      <tr>
+      <tr style="${isActive ? '' : 'opacity:0.6;'}">
         <td><img src="${escapeAttr(p.image || 'assets/cover-thumbnails.svg')}" class="admin-thumb" alt=""></td>
         <td>
           <strong style="display:block;color:var(--text);">${escapeHtml(p.title)}</strong>
@@ -344,6 +345,15 @@ function renderAdminProducts() {
           <strong style="color:${sale <= 0 ? '#4ade80' : 'var(--text)'};">${sale <= 0 ? 'FREE (₹0)' : `₹${sale}`}</strong>
           ${mrp > sale ? `<span style="font-size:0.75rem;color:var(--muted);text-decoration:line-through;margin-left:4px;">₹${mrp}</span>` : ''}
           ${disc > 0 ? `<div style="font-size:0.72rem;color:var(--gold);">${disc}% OFF</div>` : ''}
+        </td>
+        <td>
+          <label class="status-switch-wrap" title="Toggle Active / Inactive on Website">
+            <span class="status-switch">
+              <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleProductActive('${escapeAttr(p.id)}', this.checked)">
+              <span class="status-slider"></span>
+            </span>
+            <span style="font-size:0.75rem;font-weight:700;color:${isActive ? '#4ade80' : 'var(--muted)'};">${isActive ? 'Active' : 'Inactive'}</span>
+          </label>
         </td>
         <td>${badgePreview}</td>
         <td>
@@ -356,6 +366,31 @@ function renderAdminProducts() {
       </tr>
     `;
   }).join('');
+}
+
+async function toggleProductActive(id, isActive) {
+  const p = StoreEngine.getProductById(id);
+  if (!p) return;
+  StoreEngine.upsertProduct({ ...p, active: isActive });
+  renderAdminProducts();
+  showToast(isActive ? 'Activating on website...' : 'Hiding from website...');
+  const res = await StoreEngine.syncToServer(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
+  if (res?.synced) {
+    showToast(isActive ? 'Product is now Active & Live! ✓' : 'Product is now Inactive (Hidden)! ✓');
+  } else {
+    alert('Server Sync Failed: ' + (res?.error || 'Could not update status'));
+    await StoreEngine.init(sessionStorage.getItem(ADMIN_SESSION_KEY) || '');
+    renderAdminProducts();
+  }
+}
+
+function syncActiveStatusLabel() {
+  const toggle = document.getElementById('prodActiveToggle');
+  const txt = document.getElementById('prodActiveStatusText');
+  if (!toggle || !txt) return;
+  const on = toggle.checked;
+  txt.textContent = on ? 'Active — Visible on Website' : 'Inactive — Hidden from Website';
+  txt.style.color = on ? '#4ade80' : 'var(--muted)';
 }
 
 function editProduct(id) {
@@ -377,6 +412,11 @@ function editProduct(id) {
   document.getElementById('prodBadgeText').value = p.badgeText || '';
   document.getElementById('prodBadgeShape').value = p.badgeShape || 'pill';
   document.getElementById('prodBadgeColor').value = p.badgeColor || '#f97316';
+  const activeToggle = document.getElementById('prodActiveToggle');
+  if (activeToggle) {
+    activeToggle.checked = p.active !== false;
+    syncActiveStatusLabel();
+  }
 
   document.getElementById('formHeading').textContent = 'Edit Digital Product';
   document.getElementById('saveProdBtn').textContent = 'Update Product';
@@ -390,6 +430,11 @@ function resetProductForm() {
   document.getElementById('prodId').value = '';
   document.getElementById('prodImage').value = 'assets/cover-thumbnails.svg';
   document.getElementById('prodBadgeColor').value = '#a855f7';
+  const activeToggle = document.getElementById('prodActiveToggle');
+  if (activeToggle) {
+    activeToggle.checked = true;
+    syncActiveStatusLabel();
+  }
   renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
   document.getElementById('formHeading').textContent = 'Add New Digital Product';
   document.getElementById('saveProdBtn').textContent = 'Save Digital Product';
@@ -471,7 +516,7 @@ function bindAdminEvents() {
     const entered = document.getElementById('loginPasscode').value.trim();
     if (!entered) return;
 
-    // On Vercel (/api/products), verify passcode via header; locally check settings.adminPasscode
+    // On Vercel (/api/products), strictly verify passcode on server — never allow fallback bypass
     if (window.location.protocol.startsWith('http')) {
       try {
         const res = await fetch('/api/products?v=' + Date.now(), {
@@ -480,7 +525,6 @@ function bindAdminEvents() {
         });
         if (res.ok) {
           const data = await res.json();
-          // If server returned adminPasscode (meaning admin auth succeeded) or matches local setting
           if (data.settings && Object.prototype.hasOwnProperty.call(data.settings, 'adminPasscode')) {
             sessionStorage.setItem(ADMIN_SESSION_KEY, entered);
             await StoreEngine.init(entered);
@@ -488,12 +532,16 @@ function bindAdminEvents() {
             return;
           }
         }
+        showToast('Incorrect password!');
+        return;
       } catch (err) {
-        // fallback to local check below
+        showToast('Server error checking password. Try again.');
+        return;
       }
     }
 
-    const expected = StoreEngine.getSettings().adminPasscode || 'admin123';
+    // Offline file:// local check only
+    const expected = StoreEngine.getSettings().adminPasscode || 'Abhishek3101@';
     if (entered === expected) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, entered);
       await StoreEngine.init(entered);
@@ -553,6 +601,9 @@ function bindAdminEvents() {
     renderDownloadLinkRows(current);
   });
 
+  // Active/Inactive switch label sync
+  document.getElementById('prodActiveToggle')?.addEventListener('change', syncActiveStatusLabel);
+
   // Cancel edit
   document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
 
@@ -587,6 +638,7 @@ function bindAdminEvents() {
       badgeText: document.getElementById('prodBadgeText').value.trim(),
       badgeColor: document.getElementById('prodBadgeColor').value,
       badgeShape: document.getElementById('prodBadgeShape').value,
+      active: document.getElementById('prodActiveToggle')?.checked !== false,
       features: featuresRaw.split(',').map(s => s.trim()).filter(Boolean)
     };
 

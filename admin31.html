@@ -197,6 +197,17 @@
               </div>
             </div>
 
+            <div class="form-group full" style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-b);padding:0.75rem 0.95rem;border-radius:10px;flex-direction:row;align-items:center;justify-content:space-between;">
+              <div>
+                <label for="prodActiveToggle" style="display:block;margin-bottom:0.15rem;">Store Visibility Status</label>
+                <span id="prodActiveStatusText" style="font-size:0.8rem;color:#4ade80;font-weight:600;">Active — Visible on Website</span>
+              </div>
+              <label class="status-switch">
+                <input type="checkbox" id="prodActiveToggle" checked>
+                <span class="status-slider"></span>
+              </label>
+            </div>
+
             <div class="form-group full" style="margin-top:0.5rem;">
               <button type="submit" class="btn-primary" id="saveProdBtn">Save Digital Product</button>
             </div>
@@ -221,6 +232,7 @@
                 <th>Preview</th>
                 <th>Title &amp; Category</th>
                 <th>Pricing</th>
+                <th>Status</th>
                 <th>Custom Badge</th>
                 <th>Actions</th>
               </tr>
