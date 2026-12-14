@@ -15,5 +15,33 @@
     "Digital Toolkits",
     "Free Drops"
   ],
-  "products": []
+  "products": [
+    {
+      "id": "smart-clinic-booking-system-business-starter-kit-dfxf",
+      "title": "Smart Clinic Booking System – Business Starter Kit",
+      "category": "Business Ideas",
+      "description": "🏥 Turn Local Clinics Into Your Digital Clients!\n\nStart your own digital service business by offering QR-based WhatsApp appointment booking solutions to local clinics.\n\nHelp clinics simplify appointment requests and improve patient convenience with an easy-to-use booking system.\n\n📦 What's Included?\n\n✅ Ready-to-Use Clinic Booking Template\n✅ Clinic Owner Pitch Script\n✅ QR-Based Booking Solution\n✅ WhatsApp Appointment Request Flow\n\n🎯 Who Can You Target?\n\n• Dental Clinics\n• Skin & Hair Clinics\n• General Physicians\n• Physiotherapy Centres\n• Local Healthcare Centres\n\n💡 How It Works\n\nPatients scan a QR code, enter their appointment details and send a booking request directly through WhatsApp. The clinic can then confirm the appointment.\n\nPerfect for students, freelancers and aspiring entrepreneurs looking to start a digital service business.\n\n⚡ Instant Digital Access\n📱 Mobile-Friendly Solution\n🚀 Beginner Friendly\n\nStart with your first clinic demo today!\n\nAn Idea Lelo Exclusive | EP 12",
+      "image": "https://images.ctfassets.net/v2a2klvd105s/3ZOHAFkfz06caEILgi3THQ/90052593efa3a2b67e3f2d5b2d02657c/Smart-Clinic-EP12.webp",
+      "downloadUrl": "https://drive.google.com/file/d/1MetFjTZEr7of-fUDV1x4hh2GhCIozoKz/view?usp=drive_link",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://drive.google.com/file/d/1MetFjTZEr7of-fUDV1x4hh2GhCIozoKz/view?usp=drive_link"
+        }
+      ],
+      "mrp": 499,
+      "salePrice": 0,
+      "badgeText": "New",
+      "badgeColor": "#ef4444",
+      "badgeShape": "ribbon",
+      "features": [
+        "Ready-to-Use Template",
+        "WhatsApp Booking",
+        "QR Based",
+        "Pitch Script",
+        "Instant Access"
+      ],
+      "createdAt": "2026-12-14T06:16:09.031Z"
+    }
+  ]
 }
