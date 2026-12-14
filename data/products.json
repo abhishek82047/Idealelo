@@ -98,5 +98,17 @@
       "active": true
     }
   ],
-  "coupons": []
+  "coupons": [
+    {
+      "code": "USN4-TN5C-RUXD",
+      "productId": "personalized-kids-cartoon-storybook-guide-ai-prompts-print-blueprint-zz9m",
+      "productTitle": "Personalized Kids Cartoon Storybook Guide (AI Prompts + Print Blueprint)",
+      "type": "percent",
+      "value": 20,
+      "startDate": "2026-12-14",
+      "expiryDate": "2027-01-13",
+      "active": true,
+      "createdAt": "2026-12-14T12:02:21.036Z"
+    }
+  ]
 }
