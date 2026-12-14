@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'This product is already free!' });
     }
 
-    const result = validateCoupon(catalog, code, salePrice);
+    const result = validateCoupon(catalog, code, salePrice, product.id);
     if (!result.valid) {
       return res.status(400).json({ valid: false, error: result.error });
     }

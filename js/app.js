@@ -557,6 +557,8 @@ function openProductModal(productId) {
   if (cMsg) { cMsg.style.display = 'none'; cMsg.textContent = ''; }
   if (cRem) cRem.style.display = 'none';
   if (cApp) cApp.style.display = 'inline-flex';
+  document.getElementById('couponRedeemBox')?.classList.remove('applied-glow');
+  document.getElementById('modalPurchaseBar')?.classList.remove('applied-glow');
 
   // Update URL hash so browser Back button works naturally
   const targetHash = `#product=${encodeURIComponent(p.id)}`;
@@ -1180,7 +1182,8 @@ function bindEvents() {
       msgEl.style.color = '#4ade80';
       msgEl.textContent = `✓ Coupon ${data.code} applied! You saved ₹${data.discountAmount}.`;
       updateProductPricingUI(currentModalProduct);
-      showToast(`Coupon applied! Saved ₹${data.discountAmount}`);
+      triggerCouponSuccessEffect();
+      showToast(`🎉 Coupon applied! Saved ₹${data.discountAmount}`);
     } catch {
       msgEl.style.display = 'block';
       msgEl.style.color = '#f87171';
@@ -1197,6 +1200,8 @@ function bindEvents() {
     const msgEl = document.getElementById('couponStatusMsg');
     const applyBtn = document.getElementById('applyCouponBtn');
     const remBtn = document.getElementById('removeCouponBtn');
+    document.getElementById('couponRedeemBox')?.classList.remove('applied-glow');
+    document.getElementById('modalPurchaseBar')?.classList.remove('applied-glow');
     if (input) { input.value = ''; input.disabled = false; }
     if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
     if (applyBtn) applyBtn.style.display = 'inline-flex';
@@ -1204,6 +1209,37 @@ function bindEvents() {
     if (currentModalProduct) updateProductPricingUI(currentModalProduct);
     showToast('Coupon removed.');
   });
+
+function triggerCouponSuccessEffect() {
+  const cBox = document.getElementById('couponRedeemBox');
+  const pBar = document.getElementById('modalPurchaseBar');
+  [cBox, pBar].forEach(el => {
+    if (!el) return;
+    el.classList.remove('applied-glow');
+    void el.offsetWidth;
+    el.classList.add('applied-glow');
+  });
+
+  const rect = (cBox || pBar)?.getBoundingClientRect();
+  const originX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const originY = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+  const colors = ['#e2ff00', '#9333ea', '#b946ff', '#22c55e', '#22d3ee', '#ffffff'];
+
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'coupon-confetti-piece';
+    const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+    const dist = 55 + Math.random() * 115;
+    piece.style.left = `${originX}px`;
+    piece.style.top = `${originY}px`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    piece.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+    piece.style.setProperty('--rot', `${Math.round(Math.random() * 540 - 270)}deg`);
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 950);
+  }
+}
 
   // Jump to Download / Price bar on Product Page
   document.getElementById('jumpToDownloadBtn')?.addEventListener('click', () => {

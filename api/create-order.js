@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     }
 
     if (couponCode) {
-      const check = validateCoupon(data, couponCode, finalPrice);
+      const check = validateCoupon(data, couponCode, finalPrice, product.id);
       if (!check.valid) {
         return res.status(400).json({ error: check.error });
       }

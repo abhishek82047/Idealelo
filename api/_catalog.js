@@ -143,7 +143,7 @@ export function verifyAccessToken(productId, token) {
  * Validates a coupon code against catalog.coupons (active, startDate, expiryDate)
  * and computes the discounted finalPrice.
  */
-export function validateCoupon(catalog, rawCode, salePrice) {
+export function validateCoupon(catalog, rawCode, salePrice, productId = '') {
   const code = String(rawCode || '').trim().toUpperCase();
   if (!code) return { valid: false, error: 'Please enter a coupon code.' };
 
@@ -155,6 +155,9 @@ export function validateCoupon(catalog, rawCode, salePrice) {
   }
   if (coupon.active === false) {
     return { valid: false, error: 'This coupon is currently inactive.' };
+  }
+  if (coupon.productId && coupon.productId !== 'all' && productId && coupon.productId !== productId) {
+    return { valid: false, error: 'This coupon is only valid for a different product.' };
   }
 
   const now = new Date();

@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       if (!couponCode) {
         return res.status(403).json({ error: 'This is a paid product.' });
       }
-      const check = validateCoupon(data, couponCode, finalPrice);
+      const check = validateCoupon(data, couponCode, finalPrice, product.id);
       if (!check.valid || check.finalPrice > 0) {
         return res.status(403).json({ error: check.error || 'Coupon does not cover full price.' });
       }

@@ -105,6 +105,7 @@ function initCouponDefaults() {
   const codeInput = document.getElementById('couponCode');
   const startInput = document.getElementById('couponStartDate');
   const expInput = document.getElementById('couponExpiryDate');
+  const prodSelect = document.getElementById('couponProductId');
   if (codeInput && !codeInput.value) {
     codeInput.value = StoreEngine.generateRedeemCode();
   }
@@ -112,6 +113,14 @@ function initCouponDefaults() {
   const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
   if (startInput && !startInput.value) startInput.value = today.toISOString().slice(0, 10);
   if (expInput && !expInput.value) expInput.value = nextMonth.toISOString().slice(0, 10);
+
+  if (prodSelect) {
+    const prev = prodSelect.value || 'all';
+    const prods = StoreEngine.getProducts();
+    prodSelect.innerHTML = `<option value="all">All Products (Global Coupon)</option>` +
+      prods.map(p => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.title)}</option>`).join('');
+    if ([...prodSelect.options].some(o => o.value === prev)) prodSelect.value = prev;
+  }
 }
 
 function renderAdminCoupons() {
@@ -119,7 +128,7 @@ function renderAdminCoupons() {
   if (!tbody) return;
   const coupons = StoreEngine.getCoupons();
   if (coupons.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">No coupons created yet. Generate your first redeem code!</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">No coupons created yet. Generate your first redeem code!</td></tr>`;
     return;
   }
 
@@ -141,11 +150,15 @@ function renderAdminCoupons() {
     }
 
     const discText = c.type === 'flat' ? `₹${c.value} OFF` : `${c.value}% OFF`;
+    const prodLabel = (!c.productId || c.productId === 'all')
+      ? 'All Products'
+      : (StoreEngine.getProductById(c.productId)?.title || c.productTitle || c.productId);
     return `
       <tr>
         <td>
           <strong style="font-family:monospace;font-size:0.88rem;color:var(--lemon);letter-spacing:0.06em;">${escapeHtml(c.code)}</strong>
         </td>
+        <td style="font-size:0.8rem;color:var(--text);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(prodLabel)}</td>
         <td><strong>${discText}</strong></td>
         <td style="font-size:0.76rem;color:var(--muted);">${escapeHtml(c.startDate || '-')} → ${escapeHtml(c.expiryDate || '-')}</td>
         <td>
@@ -740,6 +753,7 @@ function bindAdminEvents() {
     StoreEngine.upsertProduct(product);
     renderAdminProducts();
     renderAdminCategories();
+    initCouponDefaults();
     resetProductForm();
 
     const pass = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
@@ -796,6 +810,9 @@ function bindAdminEvents() {
   document.getElementById('couponForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const code = document.getElementById('couponCode').value.trim().toUpperCase();
+    const productSelect = document.getElementById('couponProductId');
+    const productId = productSelect ? productSelect.value : 'all';
+    const productTitle = productSelect && productSelect.selectedOptions[0] ? productSelect.selectedOptions[0].textContent : 'All Products';
     const type = document.getElementById('couponType').value;
     const value = Number(document.getElementById('couponValue').value) || 0;
     const startDate = document.getElementById('couponStartDate').value;
@@ -811,7 +828,7 @@ function bindAdminEvents() {
     btn.disabled = true;
     btn.textContent = 'Saving Live...';
 
-    StoreEngine.upsertCoupon({ code, type, value, startDate, expiryDate, active });
+    StoreEngine.upsertCoupon({ code, productId, productTitle, type, value, startDate, expiryDate, active });
     renderAdminCoupons();
     document.getElementById('couponCode').value = StoreEngine.generateRedeemCode();
 
