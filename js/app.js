@@ -1159,6 +1159,30 @@ function bindEvents() {
       return;
     }
 
+    // Check 5-min / 24-hour lock for this product + coupon
+    const lockKey = `idealelo_coupon_lock_${currentModalProduct.id}_${code}`;
+    let lock = null;
+    try { lock = JSON.parse(localStorage.getItem(lockKey) || 'null'); } catch {}
+    if (lock && !lock.used && lock.startedAt) {
+      const elapsed = Date.now() - lock.startedAt;
+      if (elapsed >= 5 * 60 * 1000 && elapsed < 24 * 60 * 60 * 1000) {
+        const waitMs = 24 * 60 * 60 * 1000 - elapsed;
+        const hrs = Math.floor(waitMs / 3600000);
+        const mins = Math.floor((waitMs % 3600000) / 60000);
+        const timerBar = document.getElementById('couponTimerBar');
+        if (timerBar) {
+          timerBar.classList.add('expired');
+          timerBar.style.display = 'flex';
+          timerBar.innerHTML = `<span>⚠ Limited Time Over</span><span>Resets in ${hrs}h ${mins}m</span>`;
+        }
+        showToast(`Limited Time Over! Try again in ${hrs}h ${mins}m.`);
+        return;
+      }
+      if (elapsed >= 24 * 60 * 60 * 1000) {
+        localStorage.removeItem(lockKey);
+      }
+    }
+
     applyBtn.disabled = true;
     applyBtn.textContent = 'Checking...';
     try {
@@ -1231,14 +1255,15 @@ function startCouponTimer(productId, code) {
   const timerBar = document.getElementById('couponTimerBar');
   if (!timerBar) return;
 
-  const storageKey = `idealelo_coupon_exp_${productId}_${code}`;
-  let expiresAt = Number(localStorage.getItem(storageKey) || 0);
+  const lockKey = `idealelo_coupon_lock_${productId}_${code}`;
+  let lock = null;
+  try { lock = JSON.parse(localStorage.getItem(lockKey) || 'null'); } catch {}
   const now = Date.now();
-  // Start a fresh 5-minute timer if none active (or if previously expired & re-applied)
-  if (!expiresAt || expiresAt <= now) {
-    expiresAt = now + 5 * 60 * 1000;
-    localStorage.setItem(storageKey, String(expiresAt));
+  if (!lock || lock.used || (now - (lock.startedAt || 0) >= 24 * 60 * 60 * 1000)) {
+    lock = { startedAt: now, used: false };
+    localStorage.setItem(lockKey, JSON.stringify(lock));
   }
+  const expiresAt = lock.startedAt + 5 * 60 * 1000;
 
   timerBar.classList.remove('expired');
   timerBar.style.display = 'flex';
@@ -1247,7 +1272,6 @@ function startCouponTimer(productId, code) {
     const remainingMs = expiresAt - Date.now();
     if (remainingMs <= 0) {
       stopCouponTimer();
-      localStorage.removeItem(storageKey);
       activeAppliedCoupon = null;
 
       const input = document.getElementById('couponCodeInput');
@@ -1262,11 +1286,11 @@ function startCouponTimer(productId, code) {
       if (msgEl) { msgEl.style.display = 'none'; }
 
       timerBar.classList.add('expired');
-      timerBar.innerHTML = `<span>⚠ Limited Time Over</span><span>00:00</span>`;
+      timerBar.innerHTML = `<span>⚠ Limited Time Over</span><span>Resets in 24h</span>`;
       if (currentModalProduct && currentModalProduct.id === productId) {
         updateProductPricingUI(currentModalProduct);
       }
-      showToast('Limited Time Over! Coupon 5-minute window expired.');
+      showToast('Limited Time Over! You can re-apply after 24 hours.');
       return;
     }
 
