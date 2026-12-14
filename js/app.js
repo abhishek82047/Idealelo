@@ -615,13 +615,18 @@ function openProductModal(productId) {
   const linkHint = count > 1 ? ` (${count} Links)` : '';
 
   const jumpText = document.getElementById('jumpToDownloadText');
+  const mqbPrice = document.getElementById('mqbPriceText');
+  if (mqbPrice) {
+    mqbPrice.textContent = isFree ? 'FREE' : `₹${sale}`;
+    mqbPrice.className = isFree ? 'mqb-price free' : 'mqb-price';
+  }
   if (jumpText) {
     if (alreadyUnlocked) {
-      jumpText.textContent = '✓ Download Ready Below';
+      jumpText.textContent = '✓ Download Files';
     } else if (isFree) {
-      jumpText.textContent = 'Free Download Below';
+      jumpText.textContent = 'Get Free Download';
     } else {
-      jumpText.textContent = `Pay ₹${sale} & Download Below`;
+      jumpText.textContent = `Buy & Download`;
     }
   }
 

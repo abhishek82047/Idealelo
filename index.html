@@ -267,13 +267,21 @@
     </div>
 
     <div class="product-page-grid">
-      <div class="product-page-media">
-        <img id="modalImg" src="" alt="Product Preview">
-        <span id="modalDiscountBadge" class="badge-discount" style="display:none;"></span>
-        <span id="modalCustomBadge" class="badge-custom" style="display:none;"></span>
-        <button type="button" class="media-download-pill" id="jumpToDownloadBtn">
-          <span id="jumpToDownloadText">Get Pack Below</span> ↓
-        </button>
+      <div>
+        <div class="product-page-media">
+          <img id="modalImg" src="" alt="Product Preview">
+          <span id="modalDiscountBadge" class="badge-discount" style="display:none;"></span>
+          <span id="modalCustomBadge" class="badge-custom" style="display:none;"></span>
+        </div>
+        <div class="media-quick-bar" id="mediaQuickBar">
+          <div class="mqb-meta">
+            <span class="mqb-label">INSTANT DIGITAL ACCESS</span>
+            <strong class="mqb-price" id="mqbPriceText">₹0</strong>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="jumpToDownloadBtn">
+            <span id="jumpToDownloadText">Get Pack</span> ↓
+          </button>
+        </div>
       </div>
 
       <div class="product-page-info">
