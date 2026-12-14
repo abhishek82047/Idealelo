@@ -1020,6 +1020,12 @@ function resetPayBtn(product) {
 }
 
 function onPaymentSuccess(product, paymentId, verifiedLinks = null, emailedTo = null) {
+  if (activeAppliedCoupon && activeAppliedCoupon.code) {
+    const lockKey = `idealelo_coupon_lock_${product.id}_${activeAppliedCoupon.code}`;
+    localStorage.setItem(lockKey, JSON.stringify({ startedAt: Date.now(), used: true }));
+    stopCouponTimer();
+    activeAppliedCoupon = null;
+  }
   const linksToSave = (verifiedLinks && verifiedLinks.length) ? verifiedLinks : getProductDownloadLinks(product);
   StoreEngine.markUnlocked(product.id, linksToSave);
   showToast(emailedTo ? `Unlocked & emailed to ${emailedTo}!` : 'Payment verified! Download unlocked.');
@@ -1241,6 +1247,99 @@ function bindEvents() {
     showToast('Coupon removed.');
   });
 
+  // Jump to Download / Price bar on Product Page
+  document.getElementById('jumpToDownloadBtn')?.addEventListener('click', () => {
+    const bar = document.getElementById('modalPurchaseBar');
+    if (bar) {
+      bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  // Back from Product Page -> return to exact view & scroll position user came from
+  document.getElementById('backToStoreBtn')?.addEventListener('click', () => {
+    if (productOpenedFrom === 'all') {
+      openAllProductsPage(true);
+      requestAnimationFrame(() => scrollToPosInstant(savedAllScrollY));
+    } else {
+      closeProductModal(true);
+      requestAnimationFrame(() => scrollToPosInstant(savedHomeScrollY));
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && currentModalProduct) closeProductModal(true);
+  });
+
+  // Buyer Checkout Modal submit
+  document.getElementById('buyerModalClose')?.addEventListener('click', () => {
+    document.getElementById('buyerCheckoutModal').classList.remove('active');
+  });
+  document.getElementById('buyerCheckoutForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('buyerNameInput').value.trim();
+    const email = document.getElementById('buyerEmailInput').value.trim();
+    if (!name || !email || !pendingCheckoutProduct) return;
+    localStorage.setItem('idealelo_buyer_info', JSON.stringify({ name, email }));
+    document.getElementById('buyerCheckoutModal').classList.remove('active');
+    if (pendingIsFreeClaim) {
+      executeFreeClaim(pendingCheckoutProduct, name, email);
+    } else {
+      executeRazorpayCheckout(pendingCheckoutProduct, name, email);
+    }
+  });
+
+  // Floating 1:1 Call / Hire Bar & Booking Modal (Prefilled Gmail mailto draft)
+  document.getElementById('openHireModalBtn')?.addEventListener('click', () => {
+    document.getElementById('hireCallModal').classList.add('active');
+  });
+  document.getElementById('closeHireToastBtn')?.addEventListener('click', () => {
+    const ht = document.getElementById('hireToast');
+    const fab = document.getElementById('hireMiniFab');
+    ht.classList.remove('show');
+    ht.classList.add('hide');
+    sessionStorage.setItem('idealelo_hire_dismissed', '1');
+    if (fab) fab.classList.add('show');
+  });
+  document.getElementById('hireMiniFab')?.addEventListener('click', () => {
+    const ht = document.getElementById('hireToast');
+    const fab = document.getElementById('hireMiniFab');
+    if (fab) fab.classList.remove('show');
+    sessionStorage.removeItem('idealelo_hire_dismissed');
+    ht.classList.remove('hide');
+    ht.classList.add('show');
+  });
+  document.getElementById('hireModalClose')?.addEventListener('click', () => {
+    document.getElementById('hireCallModal').classList.remove('active');
+  });
+  document.getElementById('hireCallForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('hireName').value.trim();
+    const phone = document.getElementById('hirePhone').value.trim();
+    const topic = document.getElementById('hireTopic').value.trim();
+    const toEmail = StoreEngine.getSettings().contactEmail || 'idealelo.contact@gmail.com';
+
+    const subject = encodeURIComponent(`1:1 Call / Project Request from ${name}`);
+    const body = encodeURIComponent(
+      `Hi Idea Lelo Team,\n\nI would like to book a 1:1 Call / discuss a project.\n\nName: ${name}\nMobile / WhatsApp: ${phone}\nTopic / Details:\n${topic}\n\nSent via Idea Lelo Store`
+    );
+
+    document.getElementById('hireCallModal').classList.remove('active');
+    window.location.href = `mailto:${encodeURIComponent(toEmail)}?subject=${subject}&body=${body}`;
+    showToast('Opening your Gmail / Mail app with prefilled draft!');
+  });
+
+  // Copy direct product link
+  document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+    if (!currentModalProduct) return;
+    const url = StoreEngine.getProductShareUrl(currentModalProduct.id);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Direct product link copied!');
+    } catch {
+      prompt('Copy this direct product link:', url);
+    }
+  });
+}
+
 let couponTimerInterval = null;
 
 function stopCouponTimer() {
@@ -1333,99 +1432,6 @@ function triggerCouponSuccessEffect() {
     document.body.appendChild(piece);
     setTimeout(() => piece.remove(), 950);
   }
-}
-
-  // Jump to Download / Price bar on Product Page
-  document.getElementById('jumpToDownloadBtn')?.addEventListener('click', () => {
-    const bar = document.getElementById('modalPurchaseBar');
-    if (bar) {
-      bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  });
-
-  // Back from Product Page -> return to exact view & scroll position user came from
-  document.getElementById('backToStoreBtn')?.addEventListener('click', () => {
-    if (productOpenedFrom === 'all') {
-      openAllProductsPage(true);
-      requestAnimationFrame(() => scrollToPosInstant(savedAllScrollY));
-    } else {
-      closeProductModal(true);
-      requestAnimationFrame(() => scrollToPosInstant(savedHomeScrollY));
-    }
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && currentModalProduct) closeProductModal(true);
-  });
-
-  // Buyer Checkout Modal submit
-  document.getElementById('buyerModalClose')?.addEventListener('click', () => {
-    document.getElementById('buyerCheckoutModal').classList.remove('active');
-  });
-  document.getElementById('buyerCheckoutForm')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const name = document.getElementById('buyerNameInput').value.trim();
-    const email = document.getElementById('buyerEmailInput').value.trim();
-    if (!name || !email || !pendingCheckoutProduct) return;
-    localStorage.setItem('idealelo_buyer_info', JSON.stringify({ name, email }));
-    document.getElementById('buyerCheckoutModal').classList.remove('active');
-    if (pendingIsFreeClaim) {
-      executeFreeClaim(pendingCheckoutProduct, name, email);
-    } else {
-      executeRazorpayCheckout(pendingCheckoutProduct, name, email);
-    }
-  });
-
-  // Floating 1:1 Call / Hire Bar & Booking Modal (Prefilled Gmail mailto draft)
-  document.getElementById('openHireModalBtn')?.addEventListener('click', () => {
-    document.getElementById('hireCallModal').classList.add('active');
-  });
-  document.getElementById('closeHireToastBtn')?.addEventListener('click', () => {
-    const ht = document.getElementById('hireToast');
-    const fab = document.getElementById('hireMiniFab');
-    ht.classList.remove('show');
-    ht.classList.add('hide');
-    sessionStorage.setItem('idealelo_hire_dismissed', '1');
-    if (fab) fab.classList.add('show');
-  });
-  document.getElementById('hireMiniFab')?.addEventListener('click', () => {
-    const ht = document.getElementById('hireToast');
-    const fab = document.getElementById('hireMiniFab');
-    if (fab) fab.classList.remove('show');
-    sessionStorage.removeItem('idealelo_hire_dismissed');
-    ht.classList.remove('hide');
-    ht.classList.add('show');
-  });
-  document.getElementById('hireModalClose')?.addEventListener('click', () => {
-    document.getElementById('hireCallModal').classList.remove('active');
-  });
-  document.getElementById('hireCallForm')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const name = document.getElementById('hireName').value.trim();
-    const phone = document.getElementById('hirePhone').value.trim();
-    const topic = document.getElementById('hireTopic').value.trim();
-    const toEmail = StoreEngine.getSettings().contactEmail || 'idealelo.contact@gmail.com';
-
-    const subject = encodeURIComponent(`1:1 Call / Project Request from ${name}`);
-    const body = encodeURIComponent(
-      `Hi Idea Lelo Team,\n\nI would like to book a 1:1 Call / discuss a project.\n\nName: ${name}\nMobile / WhatsApp: ${phone}\nTopic / Details:\n${topic}\n\nSent via Idea Lelo Store`
-    );
-
-    document.getElementById('hireCallModal').classList.remove('active');
-    window.location.href = `mailto:${encodeURIComponent(toEmail)}?subject=${subject}&body=${body}`;
-    showToast('Opening your Gmail / Mail app with prefilled draft!');
-  });
-
-  // Copy direct product link
-  document.getElementById('copyLinkBtn').addEventListener('click', async () => {
-    if (!currentModalProduct) return;
-    const url = StoreEngine.getProductShareUrl(currentModalProduct.id);
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('Direct product link copied!');
-    } catch {
-      prompt('Copy this direct product link:', url);
-    }
-  });
 }
 
 function closeMobileMenu() {

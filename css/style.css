@@ -830,23 +830,27 @@ body::after {
   font-size: 0.85rem;
 }
 
-.coupon-timer-pill {
+.coupon-timer-pill,
+.coupon-timer-bar {
   margin-top: 0.55rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.75rem;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.45rem 0.85rem;
   border-radius: 999px;
   background: rgba(226, 255, 0, 0.12);
   border: 1px solid rgba(226, 255, 0, 0.55);
   color: var(--lemon);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   animation: timerPulse 1.5s ease-in-out infinite;
 }
 
-.coupon-timer-pill.expired {
+.coupon-timer-pill.expired,
+.coupon-timer-bar.expired {
   background: rgba(239, 68, 68, 0.14);
   border-color: rgba(239, 68, 68, 0.55);
   color: #f87171;
@@ -858,10 +862,18 @@ body::after {
   50% { box-shadow: 0 0 14px rgba(226, 255, 0, 0.3); }
 }
 
-[data-theme="light"] .coupon-timer-pill {
+[data-theme="light"] .coupon-timer-pill,
+[data-theme="light"] .coupon-timer-bar {
   background: rgba(202, 138, 4, 0.12);
   border-color: rgba(202, 138, 4, 0.45);
   color: #92400e;
+}
+
+[data-theme="light"] .coupon-timer-pill.expired,
+[data-theme="light"] .coupon-timer-bar.expired {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #dc2626;
 }
 
 @media (max-width: 480px) {
