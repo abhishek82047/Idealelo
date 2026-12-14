@@ -591,6 +591,17 @@ function openProductModal(productId) {
   const count = p.linkCount || links.length;
   const linkHint = count > 1 ? ` (${count} Links)` : '';
 
+  const jumpText = document.getElementById('jumpToDownloadText');
+  if (jumpText) {
+    if (alreadyUnlocked) {
+      jumpText.textContent = '✓ Download Ready Below';
+    } else if (isFree) {
+      jumpText.textContent = 'Free Download Below';
+    } else {
+      jumpText.textContent = `Pay ₹${sale} & Download Below`;
+    }
+  }
+
   if (alreadyUnlocked) {
     unlockedBanner.style.display = 'flex';
     paymentRef.textContent = isFree ? 'Free asset unlocked on this device.' : 'Purchased & unlocked on this device.';
@@ -971,10 +982,14 @@ function closeProductModal(updateHistory = true) {
   const allView = document.getElementById('allProductsPageView');
   if (pageView) pageView.style.display = 'none';
   if (allView) allView.style.display = 'none';
-  document.getElementById('heroSection').style.display = '';
+  const hero = document.getElementById('heroSection');
+  const cat = document.getElementById('catalog');
+  hero.style.display = '';
   document.getElementById('marqueeStrip').style.display = '';
-  document.getElementById('catalog').style.display = '';
+  cat.style.display = '';
   document.getElementById('how-it-works').style.display = '';
+  replayPageAnim(hero);
+  replayPageAnim(cat);
   currentModalProduct = null;
 
   if (updateHistory && (window.location.hash.startsWith('#product=') || window.location.hash === '#all-products')) {
@@ -1055,6 +1070,14 @@ function bindEvents() {
   window.addEventListener('resize', () => {
     if (document.getElementById('catalog').style.display !== 'none') {
       renderProducts();
+    }
+  });
+
+  // Jump to Download / Price bar on Product Page
+  document.getElementById('jumpToDownloadBtn')?.addEventListener('click', () => {
+    const bar = document.getElementById('modalPurchaseBar');
+    if (bar) {
+      bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   });
 
