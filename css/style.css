@@ -955,12 +955,20 @@ body::after {
   margin: 0 auto;
   padding: 6.5rem 2rem 5rem;
   min-height: calc(100vh - 90px);
-  animation: fadePageIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: fadePageIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes fadePageIn {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(22px) scale(0.982); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.product-page-view .product-page-media {
+  animation: fadePageIn 0.45s 0.04s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.product-page-view .product-page-info {
+  animation: fadePageIn 0.45s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .product-page-topbar {

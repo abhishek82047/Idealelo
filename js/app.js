@@ -333,7 +333,9 @@ function openAllProductsPage(pushHash = true) {
   document.getElementById('catalog').style.display = 'none';
   document.getElementById('how-it-works').style.display = 'none';
   document.getElementById('productPageView').style.display = 'none';
-  document.getElementById('allProductsPageView').style.display = 'block';
+  const allView = document.getElementById('allProductsPageView');
+  allView.style.display = 'block';
+  replayPageAnim(allView);
   renderAllCategories();
   renderAllProductsGrid();
   scrollToTopInstant();
@@ -463,7 +465,14 @@ function buildProductCardHtml(p) {
   `;
 }
 
-async function scrollToTopInstant() {
+async function replayPageAnim(el) {
+  if (!el) return;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+}
+
+function scrollToTopInstant() {
   const html = document.documentElement;
   const prev = html.style.scrollBehavior;
   html.style.scrollBehavior = 'auto';
@@ -611,7 +620,9 @@ function openProductModal(productId) {
   document.getElementById('catalog').style.display = 'none';
   document.getElementById('how-it-works').style.display = 'none';
   document.getElementById('allProductsPageView').style.display = 'none';
-  document.getElementById('productPageView').style.display = 'block';
+  const prodView = document.getElementById('productPageView');
+  prodView.style.display = 'block';
+  replayPageAnim(prodView);
   renderRecommendedProducts(p);
   scrollToTopInstant();
 }
