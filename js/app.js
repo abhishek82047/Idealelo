@@ -8,6 +8,9 @@ let activeCategory = 'All';
 let activePriceFilter = 'all';
 let searchQuery = '';
 let currentModalProduct = null;
+let savedHomeScrollY = 0;
+let savedAllScrollY = 0;
+let productOpenedFrom = 'home';
 
 // All-Products Full Page state
 let allActiveCategory = 'All';
@@ -324,6 +327,9 @@ function renderProducts() {
 }
 
 function openAllProductsPage(pushHash = true) {
+  if (document.getElementById('catalog')?.style.display !== 'none') {
+    savedHomeScrollY = window.scrollY;
+  }
   if (pushHash && window.location.hash !== '#all-products') {
     history.pushState(null, '', '#all-products');
   }
@@ -473,14 +479,18 @@ async function replayPageAnim(el) {
   el.style.animation = '';
 }
 
-function scrollToTopInstant() {
+function scrollToPosInstant(y = 0) {
   const html = document.documentElement;
   const prev = html.style.scrollBehavior;
   html.style.scrollBehavior = 'auto';
-  window.scrollTo(0, 0);
-  html.scrollTop = 0;
-  document.body.scrollTop = 0;
+  window.scrollTo(0, y);
+  html.scrollTop = y;
+  document.body.scrollTop = y;
   html.style.scrollBehavior = prev;
+}
+
+function scrollToTopInstant() {
+  scrollToPosInstant(0);
 }
 
 async function handleDeepLink() {
@@ -524,6 +534,18 @@ async function handleDeepLink() {
 function openProductModal(productId) {
   const p = StoreEngine.getProductById(productId);
   if (!p) return;
+
+  // Remember which view & exact scroll position the user clicked from
+  const allView = document.getElementById('allProductsPageView');
+  const prodViewCurrent = document.getElementById('productPageView');
+  if (allView && allView.style.display !== 'none') {
+    productOpenedFrom = 'all';
+    savedAllScrollY = window.scrollY;
+  } else if (!prodViewCurrent || prodViewCurrent.style.display === 'none') {
+    productOpenedFrom = 'home';
+    savedHomeScrollY = window.scrollY;
+  }
+
   currentModalProduct = p;
 
   // Update URL hash so browser Back button works naturally
@@ -1043,9 +1065,10 @@ function bindEvents() {
 
   // View All Products button (Mobile) & All-Products Page controls
   document.getElementById('viewAllBtn')?.addEventListener('click', () => openAllProductsPage(true));
+  // Back from All-Products -> restore Home at exact previous scroll spot
   document.getElementById('backFromAllBtn')?.addEventListener('click', () => {
     closeProductModal(true);
-    scrollToTopInstant();
+    requestAnimationFrame(() => scrollToPosInstant(savedHomeScrollY));
   });
   document.getElementById('allSearchInput')?.addEventListener('input', e => {
     allSearchQuery = e.target.value;
@@ -1086,10 +1109,15 @@ function bindEvents() {
     }
   });
 
-  // Back to Storefront button
+  // Back from Product Page -> return to exact view & scroll position user came from
   document.getElementById('backToStoreBtn')?.addEventListener('click', () => {
-    closeProductModal(true);
-    scrollToTopInstant();
+    if (productOpenedFrom === 'all') {
+      openAllProductsPage(true);
+      requestAnimationFrame(() => scrollToPosInstant(savedAllScrollY));
+    } else {
+      closeProductModal(true);
+      requestAnimationFrame(() => scrollToPosInstant(savedHomeScrollY));
+    }
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && currentModalProduct) closeProductModal(true);
