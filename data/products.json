@@ -98,5 +98,15 @@
       "active": true
     }
   ],
-  "coupons": []
+  "coupons": [
+    {
+      "code": "H3UL-W8E6-7LYU",
+      "type": "flat",
+      "value": 20,
+      "startDate": "2026-12-14",
+      "expiryDate": "2027-01-13",
+      "active": true,
+      "createdAt": "2026-12-14T11:52:13.775Z"
+    }
+  ]
 }
