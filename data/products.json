@@ -33,7 +33,7 @@
       "badgeText": "EP 15 • FREE",
       "badgeColor": "#d946ef",
       "badgeShape": "chamfer",
-      "active": true,
+      "active": false,
       "features": [
         "AI Prompt Pack",
         "Print Specs",
