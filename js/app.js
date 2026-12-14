@@ -336,7 +336,7 @@ function openAllProductsPage(pushHash = true) {
   document.getElementById('allProductsPageView').style.display = 'block';
   renderAllCategories();
   renderAllProductsGrid();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  scrollToTopInstant();
 }
 
 function renderAllCategories() {
@@ -461,6 +461,16 @@ function buildProductCardHtml(p) {
       </div>
     </article>
   `;
+}
+
+async function scrollToTopInstant() {
+  const html = document.documentElement;
+  const prev = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  html.scrollTop = 0;
+  document.body.scrollTop = 0;
+  html.style.scrollBehavior = prev;
 }
 
 async function handleDeepLink() {
@@ -603,7 +613,7 @@ function openProductModal(productId) {
   document.getElementById('allProductsPageView').style.display = 'none';
   document.getElementById('productPageView').style.display = 'block';
   renderRecommendedProducts(p);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  scrollToTopInstant();
 }
 
 function renderRecommendedProducts(currentProd) {
@@ -1004,7 +1014,7 @@ function bindEvents() {
   document.getElementById('viewAllBtn')?.addEventListener('click', () => openAllProductsPage(true));
   document.getElementById('backFromAllBtn')?.addEventListener('click', () => {
     closeProductModal(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopInstant();
   });
   document.getElementById('allSearchInput')?.addEventListener('input', e => {
     allSearchQuery = e.target.value;
@@ -1040,7 +1050,7 @@ function bindEvents() {
   // Back to Storefront button
   document.getElementById('backToStoreBtn')?.addEventListener('click', () => {
     closeProductModal(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopInstant();
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && currentModalProduct) closeProductModal(true);
