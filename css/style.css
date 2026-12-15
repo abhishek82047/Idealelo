@@ -1571,6 +1571,37 @@ body::after {
 
 .form-control:focus {
   border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(185, 70, 255, 0.16);
+}
+
+input[type="datetime-local"].form-control,
+input[type="date"].form-control {
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator,
+input[type="date"].form-control::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(0.88) sepia(0.45) saturate(3.5) hue-rotate(245deg);
+  opacity: 0.9;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator:hover,
+input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+[data-theme="light"] input[type="datetime-local"].form-control,
+[data-theme="light"] input[type="date"].form-control {
+  color-scheme: light;
+}
+
+[data-theme="light"] input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator,
+[data-theme="light"] input[type="date"].form-control::-webkit-calendar-picker-indicator {
+  filter: none;
 }
 
 textarea.form-control {
