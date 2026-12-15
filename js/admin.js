@@ -465,7 +465,7 @@ function renderAdminProducts() {
           ${(() => {
             const schedMs = p.scheduledAt ? Date.parse(p.scheduledAt) : NaN;
             if (isActive && !Number.isNaN(schedMs) && schedMs > Date.now()) {
-              const dt = new Date(schedMs).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+              const dt = new Date(schedMs).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
               return `<div style="margin-top:0.35rem;font-size:0.7rem;font-weight:700;color:#facc15;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);padding:0.18rem 0.45rem;border-radius:6px;display:inline-block;">⏳ Scheduled: ${escapeHtml(dt)}</div>`;
             }
             return '';
@@ -510,36 +510,95 @@ function syncActiveStatusLabel() {
   syncScheduleStatusLabel();
 }
 
-function toLocalDatetimeInputValue(isoStr) {
-  if (!isoStr) return '';
+function initScheduleMinuteOptions() {
+  const minSel = document.getElementById('prodScheduleMinute');
+  if (!minSel || minSel.options.length > 0) return;
+  for (let m = 0; m < 60; m++) {
+    const opt = document.createElement('option');
+    opt.value = String(m);
+    opt.textContent = String(m).padStart(2, '0');
+    minSel.appendChild(opt);
+  }
+}
+
+function getScheduleIsoFromInputs() {
+  const dateVal = (document.getElementById('prodScheduleDate')?.value || '').trim();
+  if (!dateVal) return '';
+  const [y, m, d] = dateVal.split('-').map(Number);
+  if (!y || !m || !d) return '';
+  const hour12 = Number(document.getElementById('prodScheduleHour')?.value || 12);
+  const minute = Number(document.getElementById('prodScheduleMinute')?.value || 0);
+  const ampm = document.getElementById('prodScheduleAmPm')?.value || 'AM';
+  let hour24 = hour12 % 12;
+  if (ampm === 'PM') hour24 += 12;
+  const localDate = new Date(y, m - 1, d, hour24, minute, 0, 0);
+  if (Number.isNaN(localDate.getTime())) return '';
+  return localDate.toISOString();
+}
+
+function setScheduleInputsFromIso(isoStr) {
+  initScheduleMinuteOptions();
+  const dateEl = document.getElementById('prodScheduleDate');
+  const hourEl = document.getElementById('prodScheduleHour');
+  const minEl = document.getElementById('prodScheduleMinute');
+  const ampmEl = document.getElementById('prodScheduleAmPm');
+  if (!dateEl || !hourEl || !minEl || !ampmEl) return;
+
+  if (!isoStr) {
+    dateEl.value = '';
+    hourEl.value = '12';
+    minEl.value = '0';
+    ampmEl.value = 'AM';
+    syncScheduleStatusLabel();
+    return;
+  }
+
   const d = new Date(isoStr);
-  if (Number.isNaN(d.getTime())) return '';
+  if (Number.isNaN(d.getTime())) {
+    dateEl.value = '';
+    syncScheduleStatusLabel();
+    return;
+  }
   const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  dateEl.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const h24 = d.getHours();
+  ampmEl.value = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  hourEl.value = String(h12);
+  minEl.value = String(d.getMinutes());
+  syncScheduleStatusLabel();
 }
 
 function syncScheduleStatusLabel() {
-  const input = document.getElementById('prodScheduleAt');
+  const dateEl = document.getElementById('prodScheduleDate');
   const txt = document.getElementById('prodScheduleStatusText');
   const clearBtn = document.getElementById('clearScheduleBtn');
   const activeOn = document.getElementById('prodActiveToggle')?.checked !== false;
-  if (!input || !txt) return;
+  if (!dateEl || !txt) return;
 
-  const val = (input.value || '').trim();
-  if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
-  if (!val) {
+  const dateVal = (dateEl.value || '').trim();
+  if (clearBtn) clearBtn.style.display = dateVal ? 'inline-flex' : 'none';
+  if (!dateVal) {
     txt.textContent = 'Publish Immediately (No Schedule)';
     txt.style.color = 'var(--muted)';
     return;
   }
 
-  const ms = new Date(val).getTime();
+  const iso = getScheduleIsoFromInputs();
+  const ms = iso ? Date.parse(iso) : NaN;
   if (Number.isNaN(ms)) {
     txt.textContent = 'Invalid date/time';
     txt.style.color = '#f87171';
     return;
   }
-  const formatted = new Date(ms).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const formatted = new Date(ms).toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
   if (ms > Date.now()) {
     if (activeOn) {
       txt.textContent = `⏳ Scheduled — Auto-goes Live on ${formatted}`;
@@ -578,11 +637,7 @@ function editProduct(id) {
     activeToggle.checked = p.active !== false;
     syncActiveStatusLabel();
   }
-  const schedInput = document.getElementById('prodScheduleAt');
-  if (schedInput) {
-    schedInput.value = toLocalDatetimeInputValue(p.scheduledAt);
-    syncScheduleStatusLabel();
-  }
+  setScheduleInputsFromIso(p.scheduledAt);
 
   document.getElementById('formHeading').textContent = 'Edit Digital Product';
   document.getElementById('saveProdBtn').textContent = 'Update Product';
@@ -601,11 +656,7 @@ function resetProductForm() {
     activeToggle.checked = true;
     syncActiveStatusLabel();
   }
-  const schedInput = document.getElementById('prodScheduleAt');
-  if (schedInput) {
-    schedInput.value = '';
-    syncScheduleStatusLabel();
-  }
+  setScheduleInputsFromIso('');
   renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
   document.getElementById('formHeading').textContent = 'Add New Digital Product';
   document.getElementById('saveProdBtn').textContent = 'Save Digital Product';
@@ -772,14 +823,15 @@ function bindAdminEvents() {
     renderDownloadLinkRows(current);
   });
 
-  // Active/Inactive switch label sync & Schedule Date/Time
+  // Active/Inactive switch label sync & 12-hour Schedule Date/Time
+  initScheduleMinuteOptions();
   document.getElementById('prodActiveToggle')?.addEventListener('change', syncActiveStatusLabel);
-  document.getElementById('prodScheduleAt')?.addEventListener('input', syncScheduleStatusLabel);
-  document.getElementById('prodScheduleAt')?.addEventListener('change', syncScheduleStatusLabel);
+  ['prodScheduleDate', 'prodScheduleHour', 'prodScheduleMinute', 'prodScheduleAmPm'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', syncScheduleStatusLabel);
+    document.getElementById(id)?.addEventListener('input', syncScheduleStatusLabel);
+  });
   document.getElementById('clearScheduleBtn')?.addEventListener('click', () => {
-    const inp = document.getElementById('prodScheduleAt');
-    if (inp) inp.value = '';
-    syncScheduleStatusLabel();
+    setScheduleInputsFromIso('');
   });
 
   // Cancel edit
@@ -803,17 +855,13 @@ function bindAdminEvents() {
     saveBtn.disabled = true;
     saveBtn.textContent = 'Syncing Live...';
 
-    const rawSched = (document.getElementById('prodScheduleAt')?.value || '').trim();
-    let scheduledAt = '';
-    if (rawSched) {
-      const parsed = new Date(rawSched);
-      if (Number.isNaN(parsed.getTime())) {
-        showToast('Please select a valid schedule date and time.');
-        saveBtn.disabled = false;
-        saveBtn.textContent = prevBtnText;
-        return;
-      }
-      scheduledAt = parsed.toISOString();
+    const rawDate = (document.getElementById('prodScheduleDate')?.value || '').trim();
+    const scheduledAt = rawDate ? getScheduleIsoFromInputs() : '';
+    if (rawDate && !scheduledAt) {
+      showToast('Please select a valid schedule date and time.');
+      saveBtn.disabled = false;
+      saveBtn.textContent = prevBtnText;
+      return;
     }
 
     const product = {

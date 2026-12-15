@@ -212,11 +212,31 @@
             <div class="form-group full" style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-b);padding:0.75rem 0.95rem;border-radius:10px;gap:0.55rem;">
               <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;">
                 <div>
-                  <label for="prodScheduleAt" style="display:block;margin-bottom:0.15rem;">Schedule Publish (Date &amp; Time — Optional)</label>
+                  <label for="prodScheduleDate" style="display:block;margin-bottom:0.15rem;">Schedule Publish (Date &amp; 12-Hour Time — Optional)</label>
                   <span id="prodScheduleStatusText" style="font-size:0.8rem;color:var(--muted);font-weight:600;">Publish Immediately (No Schedule)</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                  <input type="datetime-local" id="prodScheduleAt" class="form-control" style="max-width:240px;">
+                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                  <input type="date" id="prodScheduleDate" class="form-control" style="width:165px;">
+                  <select id="prodScheduleHour" class="form-control" style="width:72px;" aria-label="Hour">
+                    <option value="12">12</option>
+                    <option value="1">01</option>
+                    <option value="2">02</option>
+                    <option value="3">03</option>
+                    <option value="4">04</option>
+                    <option value="5">05</option>
+                    <option value="6">06</option>
+                    <option value="7">07</option>
+                    <option value="8">08</option>
+                    <option value="9">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                  </select>
+                  <span style="color:var(--muted);font-weight:700;">:</span>
+                  <select id="prodScheduleMinute" class="form-control" style="width:72px;" aria-label="Minute"></select>
+                  <select id="prodScheduleAmPm" class="form-control" style="width:76px;" aria-label="AM or PM">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
                   <button type="button" class="btn-outline btn-sm" id="clearScheduleBtn" style="display:none;">Clear</button>
                 </div>
               </div>
