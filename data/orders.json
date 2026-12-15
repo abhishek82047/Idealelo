@@ -1,5 +1,16 @@
 [
   {
+    "paymentId": "FREE_1797348462927",
+    "orderId": "FREE_DROP",
+    "productId": "salon-mirror-advertising-business-starter-kit-qox4",
+    "productTitle": "Salon Mirror Advertising – Business Starter Kit",
+    "amount": 0,
+    "buyerName": "Ashwin Parmar",
+    "buyerEmail": "iashwinparmar@gmail.com",
+    "emailSent": true,
+    "createdAt": "2026-12-15T15:27:44.038Z"
+  },
+  {
     "paymentId": "FREE_1797320522306",
     "orderId": "FREE_DROP",
     "productId": "gym-mirror-locker-ads-kit-mou-rate-card-a11e",
