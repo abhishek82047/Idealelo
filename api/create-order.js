@@ -1,4 +1,4 @@
-import { loadCatalog, validateCoupon } from './_catalog.js';
+import { loadCatalog, validateCoupon, isProductLive } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -14,8 +14,8 @@ export default async function handler(req, res) {
     const data = await loadCatalog();
     const product = (data.products || []).find(p => p.id === productId);
 
-    if (!product) {
-      return res.status(404).json({ error: 'Product not found' });
+    if (!product || !isProductLive(product)) {
+      return res.status(404).json({ error: 'Product not found or not live yet' });
     }
 
     let finalPrice = Number(product.salePrice) || 0;

@@ -462,6 +462,14 @@ function renderAdminProducts() {
             </span>
             <span style="font-size:0.75rem;font-weight:700;color:${isActive ? '#4ade80' : 'var(--muted)'};">${isActive ? 'Active' : 'Inactive'}</span>
           </label>
+          ${(() => {
+            const schedMs = p.scheduledAt ? Date.parse(p.scheduledAt) : NaN;
+            if (isActive && !Number.isNaN(schedMs) && schedMs > Date.now()) {
+              const dt = new Date(schedMs).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+              return `<div style="margin-top:0.35rem;font-size:0.7rem;font-weight:700;color:#facc15;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);padding:0.18rem 0.45rem;border-radius:6px;display:inline-block;">⏳ Scheduled: ${escapeHtml(dt)}</div>`;
+            }
+            return '';
+          })()}
         </td>
         <td>${badgePreview}</td>
         <td>
@@ -499,6 +507,51 @@ function syncActiveStatusLabel() {
   const on = toggle.checked;
   txt.textContent = on ? 'Active — Visible on Website' : 'Inactive — Hidden from Website';
   txt.style.color = on ? '#4ade80' : 'var(--muted)';
+  syncScheduleStatusLabel();
+}
+
+function toLocalDatetimeInputValue(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function syncScheduleStatusLabel() {
+  const input = document.getElementById('prodScheduleAt');
+  const txt = document.getElementById('prodScheduleStatusText');
+  const clearBtn = document.getElementById('clearScheduleBtn');
+  const activeOn = document.getElementById('prodActiveToggle')?.checked !== false;
+  if (!input || !txt) return;
+
+  const val = (input.value || '').trim();
+  if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
+  if (!val) {
+    txt.textContent = 'Publish Immediately (No Schedule)';
+    txt.style.color = 'var(--muted)';
+    return;
+  }
+
+  const ms = new Date(val).getTime();
+  if (Number.isNaN(ms)) {
+    txt.textContent = 'Invalid date/time';
+    txt.style.color = '#f87171';
+    return;
+  }
+  const formatted = new Date(ms).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (ms > Date.now()) {
+    if (activeOn) {
+      txt.textContent = `⏳ Scheduled — Auto-goes Live on ${formatted}`;
+      txt.style.color = '#facc15';
+    } else {
+      txt.textContent = `⚠ Paused (Inactive) — Turn Active ON to auto-publish on ${formatted}`;
+      txt.style.color = '#f87171';
+    }
+  } else {
+    txt.textContent = `✓ Scheduled time (${formatted}) passed — Live immediately`;
+    txt.style.color = '#4ade80';
+  }
 }
 
 function editProduct(id) {
@@ -525,6 +578,11 @@ function editProduct(id) {
     activeToggle.checked = p.active !== false;
     syncActiveStatusLabel();
   }
+  const schedInput = document.getElementById('prodScheduleAt');
+  if (schedInput) {
+    schedInput.value = toLocalDatetimeInputValue(p.scheduledAt);
+    syncScheduleStatusLabel();
+  }
 
   document.getElementById('formHeading').textContent = 'Edit Digital Product';
   document.getElementById('saveProdBtn').textContent = 'Update Product';
@@ -542,6 +600,11 @@ function resetProductForm() {
   if (activeToggle) {
     activeToggle.checked = true;
     syncActiveStatusLabel();
+  }
+  const schedInput = document.getElementById('prodScheduleAt');
+  if (schedInput) {
+    schedInput.value = '';
+    syncScheduleStatusLabel();
   }
   renderDownloadLinkRows([{ label: 'Download Now', url: '' }]);
   document.getElementById('formHeading').textContent = 'Add New Digital Product';
@@ -709,8 +772,15 @@ function bindAdminEvents() {
     renderDownloadLinkRows(current);
   });
 
-  // Active/Inactive switch label sync
+  // Active/Inactive switch label sync & Schedule Date/Time
   document.getElementById('prodActiveToggle')?.addEventListener('change', syncActiveStatusLabel);
+  document.getElementById('prodScheduleAt')?.addEventListener('input', syncScheduleStatusLabel);
+  document.getElementById('prodScheduleAt')?.addEventListener('change', syncScheduleStatusLabel);
+  document.getElementById('clearScheduleBtn')?.addEventListener('click', () => {
+    const inp = document.getElementById('prodScheduleAt');
+    if (inp) inp.value = '';
+    syncScheduleStatusLabel();
+  });
 
   // Cancel edit
   document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
@@ -733,6 +803,19 @@ function bindAdminEvents() {
     saveBtn.disabled = true;
     saveBtn.textContent = 'Syncing Live...';
 
+    const rawSched = (document.getElementById('prodScheduleAt')?.value || '').trim();
+    let scheduledAt = '';
+    if (rawSched) {
+      const parsed = new Date(rawSched);
+      if (Number.isNaN(parsed.getTime())) {
+        showToast('Please select a valid schedule date and time.');
+        saveBtn.disabled = false;
+        saveBtn.textContent = prevBtnText;
+        return;
+      }
+      scheduledAt = parsed.toISOString();
+    }
+
     const product = {
       id: existingId || StoreEngine.slugify(title),
       title,
@@ -747,6 +830,7 @@ function bindAdminEvents() {
       badgeColor: document.getElementById('prodBadgeColor').value,
       badgeShape: document.getElementById('prodBadgeShape').value,
       active: document.getElementById('prodActiveToggle')?.checked !== false,
+      scheduledAt,
       features: featuresRaw.split(',').map(s => s.trim()).filter(Boolean)
     };
 

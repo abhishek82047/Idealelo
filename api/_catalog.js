@@ -69,6 +69,15 @@ async function readJsonFromGithubOrDisk(relPath, fallbackVal) {
   }
 }
 
+export function isProductLive(p, nowMs = Date.now()) {
+  if (!p || p.active === false) return false;
+  if (p.scheduledAt) {
+    const schedMs = Date.parse(p.scheduledAt);
+    if (!Number.isNaN(schedMs) && nowMs < schedMs) return false;
+  }
+  return true;
+}
+
 export async function loadCatalog() {
   return await readJsonFromGithubOrDisk('data/products.json', {
     settings: {},

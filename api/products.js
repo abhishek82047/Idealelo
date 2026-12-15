@@ -1,4 +1,4 @@
-import { loadCatalog } from './_catalog.js';
+import { loadCatalog, isProductLive } from './_catalog.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     }
 
     const sanitizedProducts = (data.products || [])
-      .filter(p => p.active !== false)
+      .filter(p => isProductLive(p))
       .map(p => {
       const links = Array.isArray(p.downloadLinks) && p.downloadLinks.length > 0
         ? p.downloadLinks
