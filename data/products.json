@@ -62,7 +62,7 @@
       "badgeText": "EP 16 • FREE",
       "badgeColor": "#a855f7",
       "badgeShape": "ribbon",
-      "active": false,
+      "active": true,
       "features": [
         "ournament Rulebook",
         "Cafe Tie-Up Pitch",
