@@ -1,5 +1,16 @@
 [
   {
+    "paymentId": "FREE_1797305881358",
+    "orderId": "FREE_DROP",
+    "productId": "salon-mirror-advertising-business-starter-kit-qox4",
+    "productTitle": "Salon Mirror Advertising – Business Starter Kit",
+    "amount": 0,
+    "buyerName": "Deepak Bhardwaj",
+    "buyerEmail": "deepak.bhardwaj982@gmail.com",
+    "emailSent": true,
+    "createdAt": "2026-12-15T03:38:02.034Z"
+  },
+  {
     "paymentId": "FREE_1797297903246",
     "orderId": "FREE_DROP",
     "productId": "personalized-kids-cartoon-storybook-guide-ai-prompts-print-blueprint-zz9m",
