@@ -1,5 +1,16 @@
 [
   {
+    "paymentId": "FREE_1797418104007",
+    "orderId": "FREE_DROP",
+    "productId": "sunday-bgmi-fifa-tournament-playbook-rulebook-sponsor-deck-e4rv",
+    "productTitle": "Sunday BGMI & FIFA Tournament Playbook (Rulebook + Sponsor Deck)",
+    "amount": 0,
+    "buyerName": "Sumit gupta",
+    "buyerEmail": "sgupta8371@gmail.com",
+    "emailSent": true,
+    "createdAt": "2026-12-16T10:48:24.520Z"
+  },
+  {
     "paymentId": "FREE_1797418016293",
     "orderId": "FREE_DROP",
     "productId": "shaadi-event-live-photo-wall-qr-kit-7u1g",
