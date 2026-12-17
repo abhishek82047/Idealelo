@@ -33,7 +33,7 @@
       "salePrice": 0,
       "badgeText": "EP 23 • NEW",
       "badgeColor": "#a855f7",
-      "badgeShape": "pill",
+      "badgeShape": "ribbon",
       "active": true,
       "scheduledAt": "2026-12-18T15:33:00.000Z",
       "features": [
