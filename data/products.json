@@ -17,6 +17,38 @@
   ],
   "products": [
     {
+      "id": "christmas-new-year-animated-wish-card-website-kit-bi0c",
+      "title": "Christmas & New Year Animated Wish Card Website Kit",
+      "category": "Digital Assest",
+      "description": "🎄 Launch Your Own Christmas & New Year Animated Video Card Website!\n\nStart a zero-hosting-cost seasonal digital business where users enter their friend's name, pick from 8 animated festive scenes, upload & trim their favourite 12-second song, and download a custom HD MP4 video card!\n\nCharge ₹99 in India or $2–$5 globally — with 100% browser-side rendering and zero server fees!\n\n📦 What's Included?\n\n✅ Complete App Feature & 10-Minute Free Deployment Guide\n✅ Razorpay (India) & Gumroad/Stripe (Global) Payment Flow\n✅ Viral Reels Traffic & New Year 2027 Reuse Strategy\n✅ 200–300 Downloads Profit Math & 48-Hour Launch Checklist\n\n🎯 Who Can You Target?\n\n• Friends, Couples & Families (Christmas & NYE Wishes)\n• Global Buyers (US, UK, Europe — $2 to $5 per card)\n• Local Cafes, Boutiques & Coaches (Custom B2B Greeting Cards)\n\n💡 How It Works\n\nHost the single static HTML studio for free on Vercel or Cloudflare Pages, connect your payment unlock link, and promote 10-second demo reels with your bio link!\n\n⚡ Instant Digital Access\n📱 100% Browser-Based MP4 Export\n🚀 Beginner Friendly\n\nNeed a ready-made custom website? DM @idea.lelo!\n\nAn Idea Lelo Exclusive | EP 22",
+      "image": "https://images.ctfassets.net/v2a2klvd105s/67gKFHING8bFOxlmWq9lnQ/91963f7ce280abc6a2d094fca99aefd4/Christmas-Wish-Card-EP22.webp",
+      "downloadUrl": "https://drive.google.com/file/d/1PbuROQ-F2LI9TP2ItySNGo6uzYqtpB1E/view?usp=drive_link",
+      "downloadLinks": [
+        {
+          "label": "Download PDF",
+          "url": "https://drive.google.com/file/d/1PbuROQ-F2LI9TP2ItySNGo6uzYqtpB1E/view?usp=drive_link"
+        },
+        {
+          "label": "Website Code Download",
+          "url": "https://drive.google.com/file/d/1-0tyS_PlsIuKnp1q3dZYDXpYtRE10LjY/view?usp=drive_link"
+        }
+      ],
+      "mrp": 699,
+      "salePrice": 29,
+      "badgeText": "EP 22 • Paid",
+      "badgeColor": "#ef4444",
+      "badgeShape": "ribbon",
+      "active": true,
+      "scheduledAt": "2026-12-17T19:33:00.000Z",
+      "features": [
+        "Zero-Server Web App",
+        "8 Animated Themes",
+        "Music Trimmer",
+        "Instant Access"
+      ],
+      "createdAt": "2026-12-17T10:27:21.045Z"
+    },
+    {
       "id": "flat-shop-to-let-qr-video-tour-kit-l940",
       "title": "Flat / Shop To-Let QR Video Tour Kit",
       "category": "Business Ideas",
