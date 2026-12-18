@@ -1,5 +1,16 @@
 [
   {
+    "paymentId": "FREE_1797578617328",
+    "orderId": "FREE_DROP",
+    "productId": "nfc-qr-1-tap-google-review-standee-kit-g4si",
+    "productTitle": "NFC + QR 1-Tap Google Review Standee Kit",
+    "amount": 0,
+    "buyerName": "Cirila",
+    "buyerEmail": "cirila8245@datingbomb.com",
+    "emailSent": true,
+    "createdAt": "2026-12-18T07:23:37.989Z"
+  },
+  {
     "paymentId": "FREE_1797578547636",
     "orderId": "FREE_DROP",
     "productId": "smart-qr-whatsapp-mini-catalog-card-kit-zr7g",
