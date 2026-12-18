@@ -1,5 +1,16 @@
 [
   {
+    "paymentId": "FREE_1797609100357",
+    "orderId": "FREE_DROP",
+    "productId": "smart-qr-whatsapp-mini-catalog-card-kit-zr7g",
+    "productTitle": "Smart QR + WhatsApp Mini-Catalog Card Kit",
+    "amount": 0,
+    "buyerName": "Ari",
+    "buyerEmail": "fluenter42@gmail.com",
+    "emailSent": true,
+    "createdAt": "2026-12-18T15:51:40.883Z"
+  },
+  {
     "paymentId": "pay_UDZ1PNVQR5UH50",
     "orderId": "order_UDZ1C7fKTshNUp",
     "productId": "christmas-new-year-animated-wish-card-website-kit-bi0c",
