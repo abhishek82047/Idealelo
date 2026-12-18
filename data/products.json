@@ -387,5 +387,17 @@
       "active": true
     }
   ],
-  "coupons": []
+  "coupons": [
+    {
+      "code": "TNMN-KMKE-YXW7",
+      "productId": "christmas-new-year-animated-wish-card-website-kit-bi0c",
+      "productTitle": "Christmas & New Year Animated Wish Card Website Kit",
+      "type": "percent",
+      "value": 10,
+      "startDate": "2026-12-16",
+      "expiryDate": "2027-01-15",
+      "active": true,
+      "createdAt": "2026-12-18T09:00:53.290Z"
+    }
+  ]
 }
