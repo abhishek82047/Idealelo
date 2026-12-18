@@ -17,6 +17,34 @@
   ],
   "products": [
     {
+      "id": "empty-cafe-11-am-5-pm-co-working-pass-starter-kit-ep-25-oj5k",
+      "title": "Empty Cafe 11 AM–5 PM Co-Working Pass Starter Kit (EP 25)",
+      "category": "Business Ideas",
+      "description": "☕ Turn Empty Afternoon Cafe Tables Into Recurring Monthly Income!\n\nStart a zero-rent Cafe Co-Working Pass service by partnering with quiet neighborhood cafes during their slow 11 AM – 5 PM hours.\n\nHelp freelancers & remote workers get affordable work-friendly cafe access while giving cafes guaranteed afternoon footfall!\n\n📦 What's Included?\n\n✅ Complete 7-Day Launch Plan (Zero Rent & Zero Staff)\n✅ Monthly Economics Breakdown (30–40 Passes)\n✅ Ready-to-Use Cafe Owner Pitch Script (₹1,100 Guaranteed Payout)\n✅ Member QR Work Pass Rules & Etiquette Template\n✅ Quick WhatsApp Trial-Pass Onboarding Script\n\n🎯 Who Can You Target?\n\n• Freelancers, Designers & Remote Developers\n• College Students & Solo Founders\n• Quiet Neighborhood Cafes (11 AM – 5 PM Slow Hours)\n\n💡 How It Works\n\nTie up with 3–4 quiet cafes for ₹1,100/pass/month (Wi-Fi + 1 coffee included), sell the multi-cafe ₹1,999/month Work Pass to freelancers, and keep ₹899/pass margin with zero shop rent.\n\n⚡ Instant Digital Access\n📱 Mobile-Friendly Solution\n🚀 Beginner Friendly\n\nLaunch your first 3 cafe tie-ups this week!\n\nAn Idea Lelo Exclusive | EP 25",
+      "image": "https://images.ctfassets.net/v2a2klvd105s/1yquCoVuArDYoc2ZVfzvmt/f37e72b9f00eaa67d418810506d8b67b/Cafe-Coworking-EP25.webp",
+      "downloadUrl": "https://drive.google.com/file/d/1xujWD6Z4Dugwqe12YMu8ybVo88pj3BNY/view?usp=drive_link",
+      "downloadLinks": [
+        {
+          "label": "Download Now",
+          "url": "https://drive.google.com/file/d/1xujWD6Z4Dugwqe12YMu8ybVo88pj3BNY/view?usp=drive_link"
+        }
+      ],
+      "mrp": 159,
+      "salePrice": 0,
+      "badgeText": "New EP 25 • FREE",
+      "badgeColor": "#a855f7",
+      "badgeShape": "ribbon",
+      "active": true,
+      "scheduledAt": "2026-12-19T15:33:00.000Z",
+      "features": [
+        "PDF Setup Guide",
+        "Cafe Pitch Script",
+        "QR Pass Rules",
+        "Zero Rent"
+      ],
+      "createdAt": "2026-12-18T09:26:49.316Z"
+    },
+    {
       "id": "20-000-birthday-surprise-decoration-business-kit-ep-24-dbz6",
       "title": "₹20,000 Birthday & Surprise Decoration Business Kit (EP 24)",
       "category": "Business Ideas",
@@ -387,17 +415,5 @@
       "active": true
     }
   ],
-  "coupons": [
-    {
-      "code": "TNMN-KMKE-YXW7",
-      "productId": "christmas-new-year-animated-wish-card-website-kit-bi0c",
-      "productTitle": "Christmas & New Year Animated Wish Card Website Kit",
-      "type": "percent",
-      "value": 10,
-      "startDate": "2026-12-16",
-      "expiryDate": "2027-01-15",
-      "active": true,
-      "createdAt": "2026-12-18T09:00:53.290Z"
-    }
-  ]
+  "coupons": []
 }
