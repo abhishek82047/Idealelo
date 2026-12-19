@@ -1,5 +1,16 @@
 [
   {
+    "paymentId": "FREE_1797676683691",
+    "orderId": "FREE_DROP",
+    "productId": "smart-qr-whatsapp-mini-catalog-card-kit-zr7g",
+    "productTitle": "Smart QR + WhatsApp Mini-Catalog Card Kit",
+    "amount": 0,
+    "buyerName": "Yagnik",
+    "buyerEmail": "yagnik1915@gmail.com",
+    "emailSent": true,
+    "createdAt": "2026-12-19T10:38:04.136Z"
+  },
+  {
     "paymentId": "FREE_1797676644568",
     "orderId": "FREE_DROP",
     "productId": "1-hour-whatsapp-storefront-service-kit-ew3i",
